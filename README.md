@@ -2,7 +2,9 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/alteraidev-alter-mcp-servers-vx7xd3?v=335b03864009feac496fd76712331866)](https://m8ven.ai/mcp/alteraidev-alter-mcp-servers-vx7xd3?s=readme)
 
-Open-source, multi-user MCP servers for Gmail, Notion, LinkedIn and X, run locally or hosted as remote servers with OAuth sign-in. **The server never holds the provider token**, and risky actions **wait for a person's approval**. Each server holds only an [Alter](https://alterauth.com) agent key. Alter stores the provider credential, adds it to each request, enforces the policies set on the agent, holds what needs approval, and records every call.
+Open-source, multi-user MCP servers, run locally or hosted as remote servers with OAuth sign-in. **The server never holds the provider token**, and risky actions **wait for a person's approval**. Each server holds only an [Alter](https://alterauth.com) agent key. Alter stores the provider credential, adds it to each request, enforces the policies set on the agent, holds what needs approval, and records every call.
+
+This repository has ready-made servers for Gmail, Notion, LinkedIn and X. The same pattern works for any of the [130+ providers Alter supports](https://alterauth.com/integrations/): copy a server and point its tools at the provider's API, and Alter handles the credential, the policies, the approvals and the audit trail.
 
 ## Servers
 
