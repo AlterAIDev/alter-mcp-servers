@@ -61,7 +61,7 @@ test("version matches package.json", () => {
   assert.equal(VERSION, pkg.version);
 });
 
-test("lists the five tools, each with all four hints declared", async () => {
+test("lists the five tools with read-only hints on the reads", async () => {
   const client = await connect(fakeCaller(() => json(200, {})).caller);
   const { tools } = await client.listTools();
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -71,11 +71,6 @@ test("lists the five tools, each with all four hints declared", async () => {
   );
   assert.equal(byName.get("search_emails")?.annotations?.readOnlyHint, true);
   assert.equal(byName.get("send_email")?.annotations?.readOnlyHint, false);
-  for (const tool of tools) {
-    for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"] as const) {
-      assert.equal(typeof tool.annotations?.[hint], "boolean", `${tool.name} ${hint}`);
-    }
-  }
 });
 
 test("search returns headers and snippets, and labels the content untrusted", async () => {

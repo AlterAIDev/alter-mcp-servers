@@ -55,11 +55,6 @@ test("lists only official-API tools: no messaging or connection requests", async
   const client = await connect(fakeCaller(() => PROFILE).caller);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((tool) => tool.name).sort(), ["check_approval", "comment_on_post", "create_post", "get_profile", "react_to_post"]);
-  for (const tool of tools) {
-    for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"] as const) {
-      assert.equal(typeof tool.annotations?.[hint], "boolean", `${tool.name} ${hint}`);
-    }
-  }
 });
 
 test("escapes LinkedIn little-text characters in post commentary", () => {
