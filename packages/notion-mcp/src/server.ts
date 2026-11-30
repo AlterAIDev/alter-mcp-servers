@@ -115,7 +115,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
         type: z.enum(["page", "database"]).optional().describe("Only pages, or only databases."),
         page_size: z.number().int().min(1).max(100).default(20),
       },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ query, type, page_size }) =>
       run("search", async () => {
@@ -143,7 +143,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
       title: "Read a Notion page",
       description: `A page's content as Markdown. Long pages are cut. ${UNTRUSTED}`,
       inputSchema: { page_id: notionId("page") },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ page_id }) =>
       run("read_page", async () => {
@@ -169,7 +169,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
         sorts: z.array(z.record(z.string(), z.unknown())).max(10).optional(),
         page_size: z.number().int().min(1).max(100).default(25),
       },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ database_id, filter, sorts, page_size }) =>
       run("query_database", async () => {
@@ -202,7 +202,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
         properties: plainProperties.optional().describe("For a database row only: values for the database's other columns, as plain values."),
         reason,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     ({ title, parent_page_id, database_id, markdown, properties, reason: why }) =>
       run("create a Notion page", async () => {
@@ -249,7 +249,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
       title: "Add to a Notion page",
       description: "Add Markdown to the end of a page, without notifying the people who follow it. Nothing already on the page is changed or removed.",
       inputSchema: { page_id: notionId("page"), markdown: z.string().min(1).max(MAX_WRITE_CHARS), reason },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     ({ page_id, markdown, reason: why }) =>
       run("add to a Notion page", async () => {
@@ -339,7 +339,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
         allow_removing_child_pages: z.boolean().default(false),
         reason,
       },
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     },
     ({ page_id, replace_with, find_replace, allow_removing_child_pages, reason: why }) =>
       run("edit a Notion page", async () => {
@@ -394,7 +394,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
       description:
         "Move a page (with everything under it) or a whole database to Notion's trash, where it can be restored with restore_page until Notion empties the trash. Alter treats this as a delete, which your policy may hold for approval or block.",
       inputSchema: { id: notionId("page or database"), kind: z.enum(["page", "database"]).default("page"), reason },
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     },
     lifecycle(true),
   );
@@ -423,7 +423,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
         columns,
         reason,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     ({ parent_page_id, title, title_column, columns: specs, reason: why }) =>
       run("create a Notion database", async () => {
@@ -462,7 +462,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
       title: "Add columns to a Notion database",
       description: "Add typed columns to an existing database (its data source). Existing rows keep their values.",
       inputSchema: { database_id: notionId("database (data source)"), columns: columns.min(1), reason },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ database_id, columns: specs, reason: why }) =>
       run("add columns to a Notion database", async () => {
@@ -493,7 +493,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
         to_database_id: notionId("database (data source)").optional(),
         reason,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ page_id, to_page_id, to_database_id, reason: why }) =>
       run("move a Notion page", async () => {
@@ -519,7 +519,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
       title: "Comment on a Notion page",
       description: `Comment on a page as the connection, in Markdown, up to ${MAX_COMMENT_CHARS} characters. Comments notify people, so under a rule that holds sends this waits for approval.`,
       inputSchema: { page_id: notionId("page"), markdown: z.string().min(1).max(MAX_COMMENT_CHARS), reason },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     ({ page_id, markdown, reason: why }) =>
       run("comment on a Notion page", async () => {
@@ -544,7 +544,7 @@ export function createNotionServer(caller: AlterCaller, options: ServerOptions =
       description:
         "Check what happened to a request held for approval: still waiting, approved and done, denied, expired, or failed when it ran.",
       inputSchema: { approval_id: z.string().min(1).max(100) },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ approval_id }) =>
       run("check_approval", async () => ok(describeApproval(await caller.approvalStatus(approval_id)))),
