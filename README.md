@@ -2,7 +2,7 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/alteraidev-alter-mcp-servers-vx7xd3?v=335b03864009feac496fd76712331866)](https://m8ven.ai/mcp/alteraidev-alter-mcp-servers-vx7xd3?s=readme)
 
-Open-source MCP servers for AI agents where **the server never holds the provider token** and risky actions **wait for a person's approval**. Each server holds only an [Alter](https://alterauth.com) agent key. Alter stores the provider credential, adds it to each request, enforces the policies set on the agent, holds what needs approval, and records every call.
+Open-source, multi-user MCP servers for Gmail, Notion, LinkedIn and X, run locally or hosted as remote servers with OAuth sign-in. **The server never holds the provider token**, and risky actions **wait for a person's approval**. Each server holds only an [Alter](https://alterauth.com) agent key. Alter stores the provider credential, adds it to each request, enforces the policies set on the agent, holds what needs approval, and records every call.
 
 ## Servers
 
@@ -40,7 +40,7 @@ AI client  ──MCP──▶  @alter-ai/gmail-mcp  ──agent key──▶  Al
 
 ## Set up
 
-**Quickest: let your AI client do it.** Add the [Alter MCP server](https://docs.alterauth.com/mcp) to Claude Code, Cursor or any MCP client, then ask it to set up the server you want, for example *"Set up the Gmail MCP server from github.com/AlterAIDev/alter-mcp-servers, with sends held for my approval."* It walks your client through each Alter step with the `alter` CLI and skips anything already set up.
+**Quickest: let your AI client do it.** Add the [Alter MCP server](https://docs.alterauth.com/mcp) to Claude Code, Cursor or any MCP client, then ask it to set up the server you want, for example *"Set up the Gmail MCP server from github.com/AlterAIDev/multi-user-mcp-servers, with sends held for my approval."* It walks your client through each Alter step with the `alter` CLI and skips anything already set up.
 
 ```bash
 claude mcp add --transport http alter-onboarding https://mcp.alterauth.com/mcp
@@ -65,7 +65,7 @@ claude mcp add --transport http alter-onboarding https://mcp.alterauth.com/mcp
 **Run it.** The packages are not on npm yet, so build from source:
 
 ```bash
-git clone https://github.com/AlterAIDev/alter-mcp-servers && cd alter-mcp-servers
+git clone https://github.com/AlterAIDev/multi-user-mcp-servers && cd multi-user-mcp-servers
 pnpm install && pnpm build
 claude mcp add gmail --env ALTER_AGENT_API_KEY=<agent key> -- node "$PWD/packages/gmail-mcp/dist/index.js"
 ```
