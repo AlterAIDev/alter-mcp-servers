@@ -129,7 +129,7 @@ export function createLinkedInServer(caller: AlterCaller, options: ServerOptions
       title: "Get my LinkedIn profile",
       description: "The connected member's name, email and member URN (the author of posts and comments).",
       inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     () =>
       run("get_profile", async () => {
@@ -305,7 +305,7 @@ export function createLinkedInServer(caller: AlterCaller, options: ServerOptions
           ),
         reason,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     ({ text, visibility, link, images, video, reason: why }) =>
       run("publish a LinkedIn post", async () => {
@@ -381,7 +381,7 @@ export function createLinkedInServer(caller: AlterCaller, options: ServerOptions
       title: "Comment on a LinkedIn post",
       description: `Comment on a post as the member. With the recommended policy, this is held for approval like a post. Up to ${MAX_COMMENT_CHARS} characters.`,
       inputSchema: { post_urn: postUrn, text: z.string().min(1).max(MAX_COMMENT_CHARS), reason },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     ({ post_urn, text, reason: why }) =>
       run("comment on a LinkedIn post", async () => {
@@ -407,7 +407,7 @@ export function createLinkedInServer(caller: AlterCaller, options: ServerOptions
       title: "React to a LinkedIn post",
       description: "Add a reaction to a post as the member: LIKE, PRAISE (celebrate), EMPATHY (love), INTEREST (insightful), APPRECIATION (support) or ENTERTAINMENT (funny).",
       inputSchema: { post_urn: postUrn, reaction: z.enum(REACTIONS).default("LIKE") },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ post_urn, reaction }) =>
       run("react to a LinkedIn post", async () => {
@@ -433,7 +433,7 @@ export function createLinkedInServer(caller: AlterCaller, options: ServerOptions
       description:
         "Check what happened to a request held for approval: still waiting, approved and done, denied, expired, or failed when it ran.",
       inputSchema: { approval_id: z.string().min(1).max(100) },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ approval_id }) =>
       run("check_approval", async () => ok(describeApproval(await caller.approvalStatus(approval_id)))),
