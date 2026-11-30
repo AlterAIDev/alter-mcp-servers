@@ -1,37 +1,47 @@
-// Every MCP server carries identical copies of the shared modules so each
+// Every MCP server carries identical copies of the shared files so each
 // package publishes on its own with no internal dependency:
 // - src/alter.ts: the Alter client, approval handling and error messages
 // - src/hosted.ts: remote hosting on Cloudflare, signing people in through Alter
 // - src/media.ts: reading images, video and files to attach (only the servers that attach media)
-// This check keeps the copies from drifting.
-import { readFileSync, readdirSync } from "node:fs";
+// - tests/tool-rules.test.ts: the rules every server's tools follow (names,
+//   titles, descriptions, the four hints, check_approval, package.json, the README)
+// Servers are found by folder name (packages/*-mcp), so a new server is checked
+// from its first run. This check keeps the copies from drifting or going missing.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("../packages/", import.meta.url).pathname;
 const servers = readdirSync(root).filter((name) => name.endsWith("-mcp"));
 const SHARED = {
-  "alter.ts": servers,
-  "hosted.ts": servers,
-  "media.ts": ["gmail-mcp", "linkedin-mcp", "x-mcp"],
+  "src/alter.ts": servers,
+  "src/hosted.ts": servers,
+  "src/media.ts": ["gmail-mcp", "linkedin-mcp", "x-mcp"],
+  "tests/tool-rules.test.ts": servers,
 };
 
 let failed = false;
 for (const [file, owners] of Object.entries(SHARED)) {
+  const missing = owners.filter((name) => !existsSync(join(root, name, file)));
+  if (missing.length > 0) {
+    failed = true;
+    console.error(`${file} is missing from ${missing.map((name) => `packages/${name}`).join(", ")}. Copy it from another server.`);
+    continue;
+  }
   const copies = owners.map((name) => ({
     name,
-    text: readFileSync(join(root, name, "src", file), "utf8"),
+    text: readFileSync(join(root, name, file), "utf8"),
   }));
   const [first, ...rest] = copies;
   const drifted = rest.filter((copy) => copy.text !== first.text);
   if (drifted.length > 0) {
     failed = true;
     console.error(
-      `src/${file} differs from packages/${first.name}/src/${file} in: ${drifted
+      `${file} differs from packages/${first.name}/${file} in: ${drifted
         .map((copy) => `packages/${copy.name}`)
         .join(", ")}. Keep every copy identical.`,
     );
   } else {
-    console.log(`src/${file} identical across ${copies.length} servers`);
+    console.log(`${file} identical across ${copies.length} servers`);
   }
 }
 if (failed) process.exit(1);

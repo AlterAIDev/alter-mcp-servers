@@ -4,7 +4,7 @@
 
 Open-source, multi-user MCP servers, run locally or hosted as remote servers with OAuth sign-in. **The server never holds the provider token**, and risky actions **wait for a person's approval**. Each server holds only an [Alter](https://alterauth.com) agent key. Alter stores the provider credential, adds it to each request, enforces the policies set on the agent, holds what needs approval, and records every call.
 
-This repository has ready-made servers for Gmail, Notion, LinkedIn and X. The same pattern works for any of the [130+ providers Alter supports](https://alterauth.com/integrations/): copy a server and point its tools at the provider's API, and Alter handles the credential, the policies, the approvals and the audit trail.
+This repository has ready-made servers for Gmail, Notion, LinkedIn and X. The same pattern works for any of the [130+ providers Alter supports](https://alterauth.com/integrations/): copy a server and point its tools at the provider's API, and Alter handles the credential, the policies, the approvals and the audit trail. See [Build your own](#build-your-own-mcp-server).
 
 ## Servers
 
@@ -73,6 +73,27 @@ claude mcp add gmail --env ALTER_AGENT_API_KEY=<agent key> -- node "$PWD/package
 ```
 
 To host a server for your team, where each person signs in and uses their own account, see the package's "Host on Cloudflare". Approve held requests from Alter's email in the Alter Wallet, or in Slack with [`slack-approvals`](packages/slack-approvals).
+
+## Build your own MCP server
+
+These servers are a pattern, not a fixed set: an MCP server that holds only an Alter agent key and reaches the provider through Alter. You can build one for any of the [130+ providers Alter supports](https://alterauth.com/integrations/), here or in your own codebase.
+
+**In this repository.** Copy the server closest to what you need, then:
+
+1. Rename the folder (`packages/<name>-mcp`), the package (`@alter-ai/<name>-mcp`) and `SERVER_NAME` in `src/server.ts`.
+2. Keep `src/alter.ts`, `src/hosted.ts` and `tests/tool-rules.test.ts` identical to the other servers. They handle calls through Alter, approvals, hosted sign-in and the tool rules, and `pnpm test` fails if a copy drifts or is missing.
+3. Write the tools in `src/server.ts`. Each calls the provider's official API through `caller.proxy`; Alter adds the credential and applies your policies.
+4. Add the server and its tools to the [Servers](#servers) table.
+
+`pnpm test` then holds the new server to the same rules as the others, the ones MCP directories and trust indexes check:
+
+- every tool has a snake_case name, a title, a description and an object input schema;
+- every tool sets `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` to true or false, and a read-only tool is never destructive;
+- a server whose tools change anything also offers `check_approval`;
+- `package.json` names, describes and licenses the package;
+- the Servers table lists the server with exactly its tools.
+
+**In your own codebase.** The pattern needs no code from this repository. Give your MCP server an Alter agent key and send each provider request through the Alter SDK (`agent.proxyRequest` in TypeScript, `agent.proxy_request` in Python): Alter holds the credential, applies your policies, holds what needs approval and records every call. [Build a multi-user server](https://docs.alterauth.com/guides/build-a-multi-user-server) walks through it, and the [Alter MCP server](https://docs.alterauth.com/mcp) can guide your AI client.
 
 ## How sign-in works on a hosted server
 
