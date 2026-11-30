@@ -1,0 +1,10 @@
+# Socket GitHub App configuration. Docs: https://docs.socket.dev/docs/socket-yml
+version: 2
+
+issueRules:
+  # "Low adoption" is a popularity heuristic, not a security finding. It blocks
+  # every update of our own packages, such as @alter-ai/alter-sdk, which are new
+  # and have few downloads. Socket's security alerts (vulnerabilities, malware,
+  # typosquats, install scripts, obfuscated code) are a different alert type and
+  # still fire. The main Alter repository's socket.yml turns this off too.
+  unpopularPackage: false

@@ -18,8 +18,8 @@ importers:
   packages/gmail-mcp:
     dependencies:
       '@alter-ai/alter-sdk':
-        specifier: ^0.34.1
-        version: 0.34.1
+        specifier: ^0.34.2
+        version: 0.34.2
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.1
         version: 1.32.2(zod@4.6.7)
@@ -37,8 +37,8 @@ importers:
   packages/linkedin-mcp:
     dependencies:
       '@alter-ai/alter-sdk':
-        specifier: ^0.34.1
-        version: 0.34.1
+        specifier: ^0.34.2
+        version: 0.34.2
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.1
         version: 1.32.2(zod@4.6.7)
@@ -56,8 +56,8 @@ importers:
   packages/notion-mcp:
     dependencies:
       '@alter-ai/alter-sdk':
-        specifier: ^0.34.1
-        version: 0.34.1
+        specifier: ^0.34.2
+        version: 0.34.2
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.1
         version: 1.32.2(zod@4.6.7)
@@ -75,8 +75,8 @@ importers:
   packages/slack-approvals:
     dependencies:
       '@alter-ai/alter-sdk':
-        specifier: ^0.34.1
-        version: 0.34.1
+        specifier: ^0.34.2
+        version: 0.34.2
     devDependencies:
       wrangler:
         specifier: 4.162.0
@@ -85,8 +85,8 @@ importers:
   packages/x-mcp:
     dependencies:
       '@alter-ai/alter-sdk':
-        specifier: ^0.34.1
-        version: 0.34.1
+        specifier: ^0.34.2
+        version: 0.34.2
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.1
         version: 1.32.2(zod@4.6.7)
@@ -103,8 +103,8 @@ importers:
 
 packages:
 
-  '@alter-ai/alter-sdk@0.34.1':
-    resolution: {integrity: sha512-JFYccSUh0oMe0/IThjhZRf2URyu10Eh+zI+koVaIQ0TDv84dGD4jEtgoV22oZxYkWXjT8jlWYyVBrMsr5EY4nQ==}
+  '@alter-ai/alter-sdk@0.34.2':
+    resolution: {integrity: sha512-uoc1JFeik83g8ojiNwlrFTI9OwEbIYsCpaHbcEuhDvH6uClmK4yirCUlSLtbsMBySKscUrJDl6iwcHcmkqXUoQ==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       '@opentelemetry/api': ^1.0.0
@@ -994,18 +994,15 @@ packages:
     peerDependencies:
       zod: ^3.25.28 || ^4
 
-  zod@3.25.76:
-    resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
-
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
-  '@alter-ai/alter-sdk@0.34.1':
+  '@alter-ai/alter-sdk@0.34.2':
     dependencies:
       jose: 6.2.3
-      zod: 3.25.76
+      zod: 4.6.7
 
   '@cloudflare/kv-asset-handler@0.5.0': {}
 
@@ -1803,7 +1800,5 @@ snapshots:
   zod-to-json-schema@3.25.2(zod@4.6.7):
     dependencies:
       zod: 4.6.7
-
-  zod@3.25.76: {}
 
   zod@4.6.7: {}

@@ -1,5 +1,5 @@
 {
-  "name": "alter-mcp-servers",
+  "name": "multi-user-mcp-servers",
   "private": true,
   "license": "MIT",
   "type": "module",
