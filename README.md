@@ -38,55 +38,39 @@ AI client  ──MCP──▶  @alter-ai/gmail-mcp  ──agent key──▶  Al
                      (holds no token)                     policy, approvals, audit
 ```
 
-## Set up Alter and a server
+## Set up
 
-Every server is set up the same way. This section is the overview; each package README has the exact commands for its provider, and every Alter step can also be done in the [Alter portal](https://portal.alterauth.com).
-
-**Before you start**
-
-- An [Alter](https://alterauth.com) account and the [`alter` CLI](https://docs.alterauth.com/reference/cli), version 0.10 or later.
-- An identity provider for your Alter app: Auth0, Clerk, Okta, WorkOS or any OIDC provider.
-- A developer app at the provider: a Google Cloud OAuth client, a LinkedIn app, an X app or a Notion public connection.
-- Node 20 or later. To host a server for your team, a Cloudflare account.
-
-**Steps**
-
-1. **Create an Alter app with an identity provider.** An agent acts only on an account a person delegated to it, so Alter has to know who you are. See [identity providers](https://docs.alterauth.com/admin/identity-provider).
-2. **Add the provider to the app** with your own OAuth client and the scopes in the table below. Alter stores the provider credential; the server never receives it.
-3. **Create an agent** with the same scopes (`alter agents create`). Its key is printed once, in the `api_key` field, and it is the only secret a local server holds.
-4. **Connect your account and delegate it to the agent** (`alter connect create --provider <provider> --agent <agent name>`), then approve at the `connect_url` it prints. On a hosted server, each person connects their own account when they first sign in.
-5. **Add the recommended policies** from the package README, so risky actions wait for a person and deletes are blocked or held. Alter enforces them on its side, so the AI client cannot skip them.
-6. **Run the server** locally or hosted (below) and add it to your MCP client.
-7. **Approve held requests** from Alter's email in the Alter Wallet, or in Slack with [`slack-approvals`](packages/slack-approvals). The agent can call `check_approval` to see what happened.
-
-**What each server needs**
-
-| Server | Provider in Alter | Scopes for the provider and the agent | Recommended policy |
-|---|---|---|---|
-| [Gmail](packages/gmail-mcp#set-up) | `google` | `https://www.googleapis.com/auth/gmail.readonly`, `https://www.googleapis.com/auth/gmail.compose` | Approve every send; block deletes |
-| [LinkedIn](packages/linkedin-mcp#set-up) | `linkedin` | `openid`, `profile`, `email`, `w_member_social` | Approve posts, comments and reactions; block deletes |
-| [X](packages/x-mcp#set-up) | `twitter` | `tweet.read`, `tweet.write`, `users.read`, `like.write`, `media.write`, `offline.access` | Approve posts, likes and reposts; block deletes |
-| [Notion](packages/notion-mcp#set-up) | `notion` | None: Notion grants carry no scopes, so the agent's entry is the placeholder `notion` | Approve deletes and moves; optionally new pages and comments |
-
-**Run it locally or host it**
-
-| | Local (stdio) | Hosted (Cloudflare Worker) |
-|---|---|---|
-| Who uses it | You, from an MCP client on your computer | Everyone on the Worker's `ALLOWED_USERS` list, each through their own account |
-| What the server holds | The agent key (`ALTER_AGENT_API_KEY`) | The agent key, plus an app key for sign-in (`ALTER_SIGNIN_KEY`, scopes `idp_users:read,idp_users:write,connect:initiate,grants:write`) |
-| Clients | Any MCP client that runs a local command | claude.ai, Claude Desktop, Claude Code and any client that supports remote servers with OAuth |
-| How | Build, then add the command below to your client | `npx wrangler deploy` from the package, set the secrets, then connect clients to `https://alter-<server>-mcp.<your-subdomain>.workers.dev/mcp`. See the package's "Host on Cloudflare" |
-
-The packages are not on npm yet, so build from source and point your client at the built file:
+**Quickest: let your AI client do it.** Add the [Alter MCP server](https://docs.alterauth.com/mcp) to Claude Code, Cursor or any MCP client, then ask it to set up the server you want, for example *"Set up the Gmail MCP server from github.com/AlterAIDev/alter-mcp-servers, with sends held for my approval."* It walks your client through each Alter step with the `alter` CLI and skips anything already set up.
 
 ```bash
-git clone https://github.com/AlterAIDev/alter-mcp-servers
-cd alter-mcp-servers
+claude mcp add --transport http alter-onboarding https://mcp.alterauth.com/mcp
+```
+
+**What gets set up.** The same six steps for every server; each package README has the exact commands.
+
+1. An Alter app with an identity provider (Auth0, Clerk, Okta, WorkOS or any OIDC provider), so you can delegate your account to an agent.
+2. The provider, added to the app with your own OAuth client and the scopes below.
+3. An agent with the same scopes. Its key, printed once in the `api_key` field, is the only secret the server holds.
+4. Your account, connected and delegated to the agent.
+5. The recommended policies, so risky actions wait for your approval.
+6. The server, added to your MCP client.
+
+| Server | Provider in Alter | Scopes |
+|---|---|---|
+| [Gmail](packages/gmail-mcp#set-up) | `google` | `https://www.googleapis.com/auth/gmail.readonly`, `https://www.googleapis.com/auth/gmail.compose` |
+| [LinkedIn](packages/linkedin-mcp#set-up) | `linkedin` | `openid`, `profile`, `email`, `w_member_social` |
+| [X](packages/x-mcp#set-up) | `twitter` | `tweet.read`, `tweet.write`, `users.read`, `like.write`, `media.write`, `offline.access` |
+| [Notion](packages/notion-mcp#set-up) | `notion` | None; the agent's entry is the placeholder `notion` |
+
+**Run it.** The packages are not on npm yet, so build from source:
+
+```bash
+git clone https://github.com/AlterAIDev/alter-mcp-servers && cd alter-mcp-servers
 pnpm install && pnpm build
 claude mcp add gmail --env ALTER_AGENT_API_KEY=<agent key> -- node "$PWD/packages/gmail-mcp/dist/index.js"
 ```
 
-Other clients take the same command and environment in their `mcpServers` config. Once the packages are on npm, `npx -y @alter-ai/<server>-mcp` replaces the `node` path.
+To host a server for your team, where each person signs in and uses their own account, see the package's "Host on Cloudflare". Approve held requests from Alter's email in the Alter Wallet, or in Slack with [`slack-approvals`](packages/slack-approvals).
 
 ## How sign-in works on a hosted server
 
