@@ -67,6 +67,11 @@ test("lists the Notion tools, with read-only hints on the reads", async () => {
   for (const name of ["search", "read_page", "query_database", "check_approval"]) {
     assert.equal(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, true, name);
   }
+  for (const tool of tools) {
+    for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"] as const) {
+      assert.equal(typeof tool.annotations?.[hint], "boolean", `${tool.name} ${hint}`);
+    }
+  }
 });
 
 test("every call sends the Notion version Alter's catalog is attested against", async () => {

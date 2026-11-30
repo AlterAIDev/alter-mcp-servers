@@ -289,7 +289,7 @@ export function createGmailServer(caller: AlterCaller, options: ServerOptions = 
         query: z.string().min(1).max(500),
         max_results: z.number().int().min(1).max(25).default(10),
       },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ query, max_results }) =>
       run("search_emails", async () => {
@@ -328,7 +328,7 @@ export function createGmailServer(caller: AlterCaller, options: ServerOptions = 
       title: "Read an email",
       description: `Read one message: its headers, plain-text body (HTML is converted to text, long bodies are cut) and attachment names. ${UNTRUSTED}`,
       inputSchema: { message_id: messageId },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ message_id }) =>
       run("read_email", async () => {
@@ -360,7 +360,7 @@ export function createGmailServer(caller: AlterCaller, options: ServerOptions = 
       description:
         "Write an email as a draft in the mailbox, from the primary address or a verified alias (`from`), with that address's Gmail signature and any attachments. Nothing is sent: a person reviews it in Gmail and presses Send. Pass reply_to_message_id to reply in an existing thread.",
       inputSchema: compose,
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     (input) =>
       run("create_draft", async () => {
@@ -391,7 +391,7 @@ export function createGmailServer(caller: AlterCaller, options: ServerOptions = 
         ...compose,
         reason: headerSafe(500).optional().describe("Why this email is being sent. Shown to the approver."),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     (input) =>
       run(`send email to ${input.to.join(", ")} ("${input.subject}")`, async () => {
@@ -419,7 +419,7 @@ export function createGmailServer(caller: AlterCaller, options: ServerOptions = 
       description:
         "Check what happened to a request held for approval: still waiting, approved and done, denied, expired, or failed when it ran.",
       inputSchema: { approval_id: z.string().min(1).max(100) },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ approval_id }) =>
       run("check_approval", async () => ok(describeApproval(await caller.approvalStatus(approval_id)))),

@@ -126,7 +126,7 @@ export function createXServer(caller: AlterCaller, options: ServerOptions = {}):
       title: "Get my X profile",
       description: "The connected account's name, handle, user id and follower counts.",
       inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     () =>
       run("get_profile", async () => {
@@ -154,7 +154,7 @@ export function createXServer(caller: AlterCaller, options: ServerOptions = {}):
         query: z.string().min(1).max(MAX_QUERY_CHARS),
         max_results: z.number().int().min(10).max(100).default(10),
       },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ query, max_results }) =>
       run("search_posts", async () => {
@@ -178,7 +178,7 @@ export function createXServer(caller: AlterCaller, options: ServerOptions = {}):
       title: "Get my mentions on X",
       description: `The most recent posts that mention the connected account, newest first. ${UNTRUSTED}`,
       inputSchema: { max_results: z.number().int().min(5).max(100).default(20) },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ max_results }) =>
       run("get_mentions", async () => {
@@ -311,7 +311,7 @@ export function createXServer(caller: AlterCaller, options: ServerOptions = {}):
           ),
         reason,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     ({ text, reply_to, media, reason: why }) =>
       run("publish a post on X", async () => {
@@ -348,7 +348,7 @@ export function createXServer(caller: AlterCaller, options: ServerOptions = {}):
       title: "Like a post on X",
       description: "Like a post as the connected account. With the recommended policy, this is held for approval.",
       inputSchema: { post_id: postId },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ post_id }) =>
       run("like a post on X", async () => {
@@ -373,7 +373,7 @@ export function createXServer(caller: AlterCaller, options: ServerOptions = {}):
       title: "Repost on X",
       description: "Repost a post from the connected account. With the recommended policy, this is held for approval.",
       inputSchema: { post_id: postId, reason },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ post_id, reason: why }) =>
       run("repost on X", async () => {
@@ -400,7 +400,7 @@ export function createXServer(caller: AlterCaller, options: ServerOptions = {}):
       description:
         "Check what happened to a request held for approval: still waiting, approved and done, denied, expired, or failed when it ran.",
       inputSchema: { approval_id: z.string().min(1).max(100) },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     ({ approval_id }) =>
       run("check_approval", async () => ok(describeApproval(await caller.approvalStatus(approval_id)))),

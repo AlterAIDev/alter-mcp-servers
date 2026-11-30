@@ -1,6 +1,8 @@
 # Multi-User MCP servers
 
-Open-source MCP servers for AI agents where **the server never holds the provider token** and risky actions **wait for a person's approval**. Each server holds only an [Alter](https://alterauth.com) agent key. Alter stores the provider credential, adds it to each request, enforces the policies set on the agent, holds what needs approval, and records every call.
+[![M8ven Score](https://m8ven.ai/badge/mcp/alteraidev-alter-mcp-servers-vx7xd3?v=335b03864009feac496fd76712331866)](https://m8ven.ai/mcp/alteraidev-alter-mcp-servers-vx7xd3?s=readme)
+
+Open-source, multi-user MCP servers for Gmail, Notion, LinkedIn and X, run locally or hosted as remote servers with OAuth sign-in. **The server never holds the provider token**, and risky actions **wait for a person's approval**. Each server holds only an [Alter](https://alterauth.com) agent key. Alter stores the provider credential, adds it to each request, enforces the policies set on the agent, holds what needs approval, and records every call.
 
 ## Servers
 
@@ -14,8 +16,6 @@ Open-source MCP servers for AI agents where **the server never holds the provide
 Gmail sends and drafts carry your Gmail signature and attachments; LinkedIn posts take images or a video, and X posts take images, a GIF or a video. Files come from a public URL, or a local file when the server runs on your computer, and the approver sees where each one came from.
 
 Every server uses only the provider's official API. The recommended policy blocks deletes on Gmail, LinkedIn and X, and holds them for approval on Notion, where trashed pages can be restored. Each package README lists its tools in detail, with the setup and the policies.
-
-Run a server locally over stdio (`npx`), or host it as a multi-user Cloudflare Worker: everyone in your organization signs in through your Alter app's identity provider and works with their own account, under your Alter policies (see each package's "Host on Cloudflare"). Until the first npm release, build from source (`pnpm install && pnpm build`).
 
 ## Companion
 
@@ -38,7 +38,39 @@ AI client  ──MCP──▶  @alter-ai/gmail-mcp  ──agent key──▶  Al
                      (holds no token)                     policy, approvals, audit
 ```
 
-Each package README covers its setup: an Alter app, the provider, an agent, connecting your account, the recommended policies, and your MCP client's config.
+## Set up
+
+**Quickest: let your AI client do it.** Add the [Alter MCP server](https://docs.alterauth.com/mcp) to Claude Code, Cursor or any MCP client, then ask it to set up the server you want, for example *"Set up the Gmail MCP server from github.com/AlterAIDev/multi-user-mcp-servers, with sends held for my approval."* It walks your client through each Alter step with the `alter` CLI and skips anything already set up.
+
+```bash
+claude mcp add --transport http alter-onboarding https://mcp.alterauth.com/mcp
+```
+
+**What gets set up.** The same six steps for every server; each package README has the exact commands.
+
+1. An Alter app with an identity provider (Auth0, Clerk, Okta, WorkOS or any OIDC provider), so you can delegate your account to an agent.
+2. The provider, added to the app with your own OAuth client and the scopes below.
+3. An agent with the same scopes. Its key, printed once in the `api_key` field, is the only secret the server holds.
+4. Your account, connected and delegated to the agent.
+5. The recommended policies, so risky actions wait for your approval.
+6. The server, added to your MCP client.
+
+| Server | Provider in Alter | Scopes |
+|---|---|---|
+| [Gmail](packages/gmail-mcp#set-up) | `google` | `https://www.googleapis.com/auth/gmail.readonly`, `https://www.googleapis.com/auth/gmail.compose` |
+| [LinkedIn](packages/linkedin-mcp#set-up) | `linkedin` | `openid`, `profile`, `email`, `w_member_social` |
+| [X](packages/x-mcp#set-up) | `twitter` | `tweet.read`, `tweet.write`, `users.read`, `like.write`, `media.write`, `offline.access` |
+| [Notion](packages/notion-mcp#set-up) | `notion` | None; the agent's entry is the placeholder `notion` |
+
+**Run it.** The packages are not on npm yet, so build from source:
+
+```bash
+git clone https://github.com/AlterAIDev/multi-user-mcp-servers && cd multi-user-mcp-servers
+pnpm install && pnpm build
+claude mcp add gmail --env ALTER_AGENT_API_KEY=<agent key> -- node "$PWD/packages/gmail-mcp/dist/index.js"
+```
+
+To host a server for your team, where each person signs in and uses their own account, see the package's "Host on Cloudflare". Approve held requests from Alter's email in the Alter Wallet, or in Slack with [`slack-approvals`](packages/slack-approvals).
 
 ## How sign-in works on a hosted server
 

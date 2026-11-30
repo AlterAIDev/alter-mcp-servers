@@ -55,12 +55,17 @@ test("version matches package.json", () => {
   assert.equal(VERSION, pkg.version);
 });
 
-test("lists the X tools, with read-only hints on the reads", async () => {
+test("lists the X tools, each with all four hints declared", async () => {
   const client = await connect(fakeCaller(() => json({})).caller);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((tool) => tool.name).sort(), ["check_approval", "create_post", "get_mentions", "get_profile", "like_post", "repost", "search_posts"]);
   for (const name of ["get_profile", "search_posts", "get_mentions", "check_approval"]) {
     assert.equal(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, true, name);
+  }
+  for (const tool of tools) {
+    for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"] as const) {
+      assert.equal(typeof tool.annotations?.[hint], "boolean", `${tool.name} ${hint}`);
+    }
   }
 });
 
