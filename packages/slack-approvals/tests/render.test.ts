@@ -137,6 +137,15 @@ test("a held HubSpot CRM write lists its properties", () => {
   assert.deepEqual(sections, [{ label: "HubSpot CRM (/crm/v3/objects/deals/101)", text: "dealstage: closedwon\namount: 75000" }]);
 });
 
+test("a held Stripe refund lists its payment intent, amount and reason", () => {
+  const sections = contentSections({
+    provider_id: "stripe",
+    path_summary: "/v1/refunds",
+    body_as_sent: { payment_intent: "pi_3ABC", amount: "2500", reason: "requested_by_customer" },
+  });
+  assert.deepEqual(sections, [{ label: "Stripe (/v1/refunds)", text: "payment_intent: pi_3ABC\namount: 2500\nreason: requested_by_customer" }]);
+});
+
 test("a request with no content in the summary says to review it in the Wallet", () => {
   assert.match(contentSections({ method: "POST" })[0]?.text ?? "", /Alter Wallet/);
   assert.equal(contentSections({ body_as_sent: { foo: 1 } })[0]?.label, "Request body");

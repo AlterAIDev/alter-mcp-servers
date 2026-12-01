@@ -1,0 +1,112 @@
+# Stripe MCP server with payment approvals (`@alter-ai/stripe-mcp`)
+
+[![Built with Alter](https://img.shields.io/badge/Built_with-Alter-111111?style=flat)](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)
+
+A multi-user Stripe MCP server for AI agents that reads balances, customers, invoices, subscriptions and payment intents, and creates customers, drafts/sends invoices, and issues refunds — where **the server never holds a Stripe key** and every payment action (`create_refund`, `send_invoice`, `create_invoice`, `create_customer`) waits for a person's approval before money moves. It is backed by [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers): Alter holds the Stripe Connect OAuth credential, enforces payment policies and human approval gates, blocks deletes and voids, and records every call with the signed-in employee and the approver.
+
+## What the server holds vs. never holds
+
+- **Holds:** Only an Alter agent key (`ALTER_AGENT_API_KEY`) — plus `ALTER_SIGNIN_KEY` when hosted on Cloudflare.
+- **Never holds:** Stripe secret keys (`sk_live_...`), Stripe Connect OAuth tokens, user passwords, or your IdP secret.
+
+## Tools
+
+| Tool | What it does | With the recommended policy |
+|---|---|---|
+| `get_balance` | Reads available and pending account balances | Allowed |
+| `search_customers` | Searches customers by Stripe search query or exact email | Allowed |
+| `get_customer` | Reads one Stripe customer by id (`cus_...`) | Allowed |
+| `list_invoices` | Lists invoices filtered by customer or status | Allowed |
+| `list_subscriptions` | Lists subscriptions filtered by customer or status | Allowed |
+| `list_payment_intents` | Lists recent payment intents | Allowed |
+| `create_customer` | Creates a new Stripe customer | **Held until finance/owner approves** |
+| `create_invoice` | Creates a draft invoice for a customer | **Held until finance/owner approves** |
+| `send_invoice` | Finalizes and emails an invoice to a customer | **Held until finance/owner approves** |
+| `create_refund` | Issues a full or partial refund on a payment intent or charge | **Held until finance/owner approves** |
+| `check_approval` | Reports what happened to a held request: waiting, done, denied, expired or failed | Allowed |
+
+Deleting customers, cancelling subscriptions, and voiding invoices are not tools, and the recommended policy denies all Stripe `delete` operations.
+
+## Approval & audit walkthrough
+
+Unlike personal inbox servers, Stripe accounts are typically shared across finance or support operators. Hosting one Cloudflare Worker (`https://alter-stripe-mcp.<your-subdomain>.workers.dev/mcp`) still removes every Stripe secret from the server and enforces per-person attribution:
+
+1. **Alice** (Support) and **Bob** (Finance) sign in through your company OIDC IdP to the same Worker URL.
+2. Alice looks up a customer's `payment_intent` and asks the agent to issue a $25 refund (`create_refund`).
+3. Alter intercepts `POST /v1/refunds` (`payment` family) before anything reaches Stripe and posts the exact refund details (`payment_intent`, `amount`, `reason`) to [`slack-approvals`](../slack-approvals) (or the Alter Wallet) where **Bob** clicks **Approve**.
+4. Alter executes the exact held refund once and records both Alice (requester) and Bob (approver) in the audit log.
+
+## Set up
+
+You need an Alter account and the [`alter` CLI](https://docs.alterauth.com/reference/cli) (0.10 or later). Replace `<app-id>` and `<agent-id>` below. Every step can also be done in the [Alter portal](https://portal.alterauth.com).
+
+**1. An Alter app with an identity provider** (Auth0, Clerk, Okta, WorkOS, Entra ID, or another OIDC provider). See [identity providers](https://docs.alterauth.com/admin/identity-provider) or the [5-minute Auth0 / Okta quickstart](https://github.com/AlterAIDev/multi-user-mcp-servers/blob/main/docs/idp-quickstart.md).
+
+**2. Stripe as a provider.** Enable **Onboard accounts with OAuth** in [Stripe Connect OAuth Settings](https://dashboard.stripe.com/settings/connect/onboarding-options/oauth), add Alter's redirect URI, and add Stripe (`stripe`) to your Alter app with scope `read_write`. See [Stripe provider setup](https://docs.alterauth.com/reference/oauth-providers/stripe).
+
+**3. An agent.** The key is printed once, in the `api_key` field:
+
+```bash
+alter agents create --app <app-id> --name stripe-agent \
+  --scopes '{"stripe":["read_write"]}' \
+  --output json | jq -r '.api_key'
+```
+
+**4. Connect Stripe and delegate it to the agent:**
+
+```bash
+alter connect create --provider stripe --user-token "$USER_JWT" --agent stripe-agent --output json
+```
+
+**5. Recommended policy.** Allow balance/customer/invoice/subscription reads, require human approval on every `payment` operation (`create_refund`, `send_invoice`, `create_invoice`, `create_customer`), and block every `delete` operation (voiding invoices, deleting customers, cancelling subscriptions):
+
+```bash
+echo '{"effect": "require_approval", "when": {"match": {"families": ["payment"]}}, "approval": {"channels": ["email"], "expires_in_seconds": 86400}}' | \
+  alter policy rules create --app <app-id> --agent <agent-id> --type require_approval --body - --name "Approve every Stripe payment action"
+
+echo '{"when": {"family": ["delete"]}, "effect": "deny"}' | \
+  alter policy rules create --app <app-id> --agent <agent-id> --body - --name "Block Stripe deletes and voids"
+```
+
+**6. Connect your MCP client.**
+
+```bash
+claude mcp add stripe --env ALTER_AGENT_API_KEY=<agent key> -- npx -y @alter-ai/stripe-mcp
+```
+
+Until the first npm release, build from source (`pnpm install && pnpm build` at the repository root) and run `node packages/stripe-mcp/dist/index.js`.
+
+## Host on Cloudflare (remote, multi-user MCP)
+
+```bash
+alter keys mint --app <app-id> --name mcp-hosted \
+  --scopes idp_users:read,idp_users:write,connect:initiate,grants:write --output json | jq -r '.plain_key'
+
+cd packages/stripe-mcp
+npx wrangler deploy
+npx wrangler secret put ALTER_AGENT_API_KEY
+npx wrangler secret put ALTER_SIGNIN_KEY
+npx wrangler secret put ALLOWED_USERS
+```
+
+Connect clients to `https://alter-stripe-mcp.<your-subdomain>.workers.dev/mcp`.
+
+## Configuration
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `ALTER_AGENT_API_KEY` | yes | The agent's key from step 3 |
+| `ALTER_ACCOUNT` | no | Which Stripe account to use when more than one is delegated |
+| `ALTER_GRANT_ID` | no | Use this exact grant instead of resolving by provider (not with `ALTER_ACCOUNT`) |
+
+## FAQ
+
+**Can the agent issue a refund or send an invoice without human review?** No. Under the recommended policy, Alter holds every `payment` operation server-side and executes the exact held form payload only after a named approver signs off.
+
+## Enterprise / Company IdP
+
+This server works with any OIDC IdP (Okta, Microsoft Entra ID, Auth0, WorkOS, Clerk). For company-wide policy, audit to SIEM, and on-prem vault → [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers). Want help connecting your company IdP? [Book a 20-minute architecture review](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) or email [founders@alterauth.com](mailto:founders@alterauth.com).
+
+## License
+
+MIT

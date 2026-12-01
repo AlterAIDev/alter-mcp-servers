@@ -67,6 +67,10 @@ const TOOL_TITLES: Record<string, string> = {
   "hubspot.update_deal": "Update a HubSpot deal",
   "hubspot.create_ticket": "Create a HubSpot ticket",
   "hubspot.update_ticket": "Update a HubSpot ticket",
+  "stripe.create_refund": "Issue a Stripe refund",
+  "stripe.send_invoice": "Send a Stripe invoice",
+  "stripe.create_invoice": "Create a Stripe invoice",
+  "stripe.create_customer": "Create a Stripe customer",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -246,6 +250,12 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
       .filter(([, value]) => value !== null && value !== undefined && String(value).length > 0)
       .map(([key, value]) => `${key}: ${String(value)}`);
     if (lines.length) return [{ label: `HubSpot CRM (${str(summary.path_summary) ?? "record"})`, text: lines.join("\n") }];
+  }
+  if (str(summary.provider_id) === "stripe") {
+    const entries = Object.entries(body)
+      .filter(([, value]) => value !== null && value !== undefined && String(value).length > 0)
+      .map(([key, value]) => `${key}: ${String(value)}`);
+    if (entries.length) return [{ label: `Stripe (${str(summary.path_summary) ?? "payment"})`, text: entries.join("\n") }];
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];
