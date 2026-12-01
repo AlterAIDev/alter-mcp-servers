@@ -54,6 +54,9 @@ const TOOL_TITLES: Record<string, string> = {
   "github.create_pull_request": "Create a GitHub pull request",
   "github.merge_pull_request": "Merge a GitHub pull request",
   "github.create_issue": "Create a GitHub issue",
+  "linear.create_issue": "Create a Linear issue",
+  "linear.update_issue": "Update a Linear issue",
+  "linear.add_comment": "Comment on a Linear issue",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -198,6 +201,22 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
       return sections;
     }
     if (md) return [{ label: `GitHub comment (${str(summary.path_summary) ?? "issue"})`, text: md }];
+  }
+  if (str(summary.provider_id) === "linear" && record(body.variables)) {
+    const vars = record(body.variables)!;
+    const input = record(vars.input);
+    const op = str(body.operationName) ?? "Linear mutation";
+    if (input) {
+      const lines = [
+        str(vars.id) ? `Issue: ${str(vars.id)}` : undefined,
+        str(input.issueId) ? `Issue: ${str(input.issueId)}` : undefined,
+        str(input.teamId) ? `Team: ${str(input.teamId)}` : undefined,
+        str(input.title) ? `Title: ${str(input.title)}` : undefined,
+        str(input.description) ? `Description: ${str(input.description)}` : undefined,
+        str(input.body) ? `Comment: ${str(input.body)}` : undefined,
+      ].filter(Boolean);
+      if (lines.length) return [{ label: op, text: lines.join("\n") }];
+    }
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];
