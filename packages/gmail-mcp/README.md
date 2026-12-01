@@ -1,6 +1,8 @@
 # Gmail MCP server with approvals (`@alter-ai/gmail-mcp`)
 
-A Gmail MCP server for AI agents that can search, read, draft and **send**, where the server never holds a Google token and every send waits for a person's approval. It is backed by [Alter](https://alterauth.com): Alter stores the Google credential, adds it to each request, enforces the policies you set on the agent, and records every call.
+[![Built with Alter](https://img.shields.io/badge/Built_with-Alter-111111?style=flat)](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)
+
+A Gmail MCP server for AI agents that can search, read, draft and **send**, where the server never holds a Google token and every send waits for a person's approval. It is backed by [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers): Alter stores the Google credential, adds it to each request, enforces the policies you set on the agent, and records every call.
 
 Many Gmail MCP servers keep a Google token on the machine that runs them, and any approval step lives in the AI client. This one keeps the token in Alter and enforces approvals there, so the agent's key alone cannot reach your mailbox beyond what its policies allow.
 
@@ -38,7 +40,7 @@ For first-contact emails where the wording matters most, have the agent use `cre
 
 You need an Alter account and the [`alter` CLI](https://docs.alterauth.com/reference/cli), version 0.10 or later (policy changes need it). Replace `<app-id>` and `<agent-id>` below with your app's and agent's ids. The steps below use the CLI; every step can also be done in the [Alter portal](https://portal.alterauth.com).
 
-**1. An Alter app with an identity provider.** Delegating your Google account to an agent needs your identity, so the app needs an identity provider (Auth0, Clerk, Okta, WorkOS or another OIDC provider). See [identity providers](https://docs.alterauth.com/admin/identity-provider).
+**1. An Alter app with an identity provider.** Delegating your Google account to an agent needs your identity, so the app needs an identity provider (Auth0, Clerk, Okta, WorkOS, Entra ID, or another OIDC provider). See [identity providers](https://docs.alterauth.com/admin/identity-provider) or the [5-minute Auth0 / Okta quickstart](https://github.com/AlterAIDev/multi-user-mcp-servers/blob/main/docs/idp-quickstart.md).
 
 **2. Google as a provider.** Add Google to the app with your own Google Cloud OAuth client, requesting these scopes:
 
@@ -166,6 +168,10 @@ To approve held requests from Slack instead of the Wallet, add [`slack-approvals
 **What about instructions hidden in emails?** Email text reaches the model, so a message can try to steer it (prompt injection). The tools label email content as untrusted, sends are held for your approval, and deletes are blocked. Read each approval before you approve it.
 
 **Can I see what the agent did?** Every call is in Alter's audit log with the agent, the tool and the outcome.
+
+## Enterprise / Company IdP
+
+This server works with any OIDC IdP (Okta, Microsoft Entra ID, Auth0, WorkOS, Clerk). For company-wide policy, audit to SIEM, and on-prem vault → [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers). Want help connecting your company IdP? [Book a 20-minute architecture review](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) or email [founders@alterauth.com](mailto:founders@alterauth.com).
 
 ## License
 

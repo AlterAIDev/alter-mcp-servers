@@ -1,6 +1,8 @@
 # X (Twitter) MCP server on the official API (`@alter-ai/x-mcp`)
 
-An X MCP server for AI agents that searches, reads mentions, posts, likes and reposts through **X's official API only**: no browser automation, no scraping. Posts wait for a person's approval, and the server never holds an X token. It is backed by [Alter](https://alterauth.com): Alter stores the X credential, adds it to each request, enforces the policies you set on the agent, and records every call.
+[![Built with Alter](https://img.shields.io/badge/Built_with-Alter-111111?style=flat)](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)
+
+An X MCP server for AI agents that searches, reads mentions, posts, likes and reposts through **X's official API only**: no browser automation, no scraping. Posts wait for a person's approval, and the server never holds an X token. It is backed by [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers): Alter stores the X credential, adds it to each request, enforces the policies you set on the agent, and records every call.
 
 ## Tools
 
@@ -37,7 +39,7 @@ X bills API calls from prepaid credits you buy in the X Developer Console. At th
 
 You need an Alter account and the [`alter` CLI](https://docs.alterauth.com/reference/cli), version 0.10 or later. Replace `<app-id>` and `<agent-id>` below. Every step can also be done in the [Alter portal](https://portal.alterauth.com).
 
-**1. An Alter app with an identity provider** (Auth0, Clerk, Okta, WorkOS or another OIDC provider), so you can delegate your X account to an agent. See [identity providers](https://docs.alterauth.com/admin/identity-provider).
+**1. An Alter app with an identity provider** (Auth0, Clerk, Okta, WorkOS, Entra ID, or another OIDC provider), so you can delegate your X account to an agent. See [identity providers](https://docs.alterauth.com/admin/identity-provider) or the [5-minute Auth0 / Okta quickstart](https://github.com/AlterAIDev/multi-user-mcp-servers/blob/main/docs/idp-quickstart.md).
 
 **2. X as a provider.** In the [X developer portal](https://developer.x.com/en/portal/dashboard), create an app, turn on OAuth 2.0 as a **Web App**, add Alter's callback URL, and copy the client ID and secret. Add X (provider `twitter`) to your Alter app with the scopes `tweet.read`, `tweet.write`, `users.read`, `like.write`, `media.write` and `offline.access`. See [X provider setup](https://docs.alterauth.com/reference/oauth-providers/twitter).
 
@@ -149,6 +151,10 @@ To approve held requests from Slack instead of the Wallet, add [`slack-approvals
 **Can it post without me?** Not with the recommended policy: Alter holds every post, like and repost until you approve it, and the AI client cannot skip that.
 
 **What about instructions hidden in posts?** Post text reaches the model, so a post can try to steer it (prompt injection). The tools label post content as untrusted, and anything the agent publishes is held for your approval.
+
+## Enterprise / Company IdP
+
+This server works with any OIDC IdP (Okta, Microsoft Entra ID, Auth0, WorkOS, Clerk). For company-wide policy, audit to SIEM, and on-prem vault → [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers). Want help connecting your company IdP? [Book a 20-minute architecture review](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) or email [founders@alterauth.com](mailto:founders@alterauth.com).
 
 ## License
 

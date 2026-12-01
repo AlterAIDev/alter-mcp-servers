@@ -1,6 +1,8 @@
 # Notion MCP server with policy and approvals (`@alter-ai/notion-mcp`)
 
-A Notion MCP server for AI agents that searches, reads pages as Markdown, queries databases, creates, edits, organizes and trashes pages and databases, and comments, where the server never holds a Notion token. It is backed by [Alter](https://alterauth.com): Alter stores the Notion credential, adds it to each request, enforces the policies you set on the agent, and records every call.
+[![Built with Alter](https://img.shields.io/badge/Built_with-Alter-111111?style=flat)](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)
+
+A Notion MCP server for AI agents that searches, reads pages as Markdown, queries databases, creates, edits, organizes and trashes pages and databases, and comments, where the server never holds a Notion token. It is backed by [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers): Alter stores the Notion credential, adds it to each request, enforces the policies you set on the agent, and records every call.
 
 ## Tools
 
@@ -31,7 +33,7 @@ Notion takes no OAuth scopes. What a connection can do is set by the capabilitie
 
 You need an Alter account and the [`alter` CLI](https://docs.alterauth.com/reference/cli), version 0.10 or later. Replace `<app-id>` and `<agent-id>` below. Every step can also be done in the [Alter portal](https://portal.alterauth.com).
 
-**1. An Alter app with an identity provider** (Auth0, Clerk, Okta, WorkOS or another OIDC provider), so you can delegate your Notion to an agent. See [identity providers](https://docs.alterauth.com/admin/identity-provider).
+**1. An Alter app with an identity provider** (Auth0, Clerk, Okta, WorkOS, Entra ID, or another OIDC provider), so you can delegate your Notion to an agent. See [identity providers](https://docs.alterauth.com/admin/identity-provider) or the [5-minute Auth0 / Okta quickstart](https://github.com/AlterAIDev/multi-user-mcp-servers/blob/main/docs/idp-quickstart.md).
 
 **2. Notion as a provider.** In the [Notion developer portal](https://app.notion.com/developers), create a public connection, add Alter's redirect URI, choose its capabilities (for these tools: read content, update content, insert content, read comments, insert comments), and copy the OAuth client ID and secret into your Alter app. See [Notion provider setup](https://docs.alterauth.com/reference/oauth-providers/notion).
 
@@ -158,6 +160,10 @@ The server uses Notion API version `2026-03-11`, the version Alter's Notion oper
 **Can it delete my pages?** Not with the recommended policy: Alter blocks Notion's delete operations for the agent, and no tool asks for one.
 
 **What about instructions hidden in pages?** Page text reaches the model, so a page someone else edited can try to steer it (prompt injection). The tools label page content as untrusted and nothing can be deleted; hold sends if new pages and comments should be reviewed too.
+
+## Enterprise / Company IdP
+
+This server works with any OIDC IdP (Okta, Microsoft Entra ID, Auth0, WorkOS, Clerk). For company-wide policy, audit to SIEM, and on-prem vault → [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers). Want help connecting your company IdP? [Book a 20-minute architecture review](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) or email [founders@alterauth.com](mailto:founders@alterauth.com).
 
 ## License
 

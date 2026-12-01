@@ -1,17 +1,29 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+All notable changes to the Alter multi-user MCP servers are documented here.
 
-- `@alter-ai/gmail-mcp`: `search_emails`, `read_email`, `create_draft`, `send_email` (held for approval under the recommended policy) and `check_approval`.
-- Both servers can be hosted as Cloudflare Workers (`src/worker.ts`, `src/hosted.ts`, `wrangler.jsonc`): stateless Streamable HTTP behind an OAuth server built on `@cloudflare/workers-oauth-provider`. Hosted servers are multi-user: each person signs in through the Alter app's identity provider, is checked against `ALLOWED_USERS` (ids, emails, `@domain` or `*`), and their client's token is bound to their own connection delegated to the agent, found with their identity-provider token; first-time users connect their account from the sign-in page.
-- `slack-approvals`: a Cloudflare Worker that turns Alter's `approval.requested` webhooks into Slack messages showing what will be sent, and decides from the Approve and Deny buttons as the clicking approver.
-- `@alter-ai/x-mcp`: `get_profile`, `search_posts`, `get_mentions`, `create_post` (with `reply_to`), `like_post`, `repost` (posts, likes and reposts held for approval under the recommended policy) and `check_approval`, on X's official API only.
-- `@alter-ai/notion-mcp`: `search`, `read_page` (Markdown), `query_database`, `create_page`, `append_to_page`, `add_comment` and `check_approval`, on Notion API version 2026-03-11; deletes blocked under the recommended policy.
-- The shared Alter client accepts `PATCH` and `PUT` requests and raw byte bodies.
-- Images, video and files: `@alter-ai/gmail-mcp` `send_email` and `create_draft` take `attachments` (any type, 5 MB in total); `@alter-ai/x-mcp` `create_post` takes `media` (up to 4 images, a GIF or a video, through X's chunked upload); `@alter-ai/linkedin-mcp` `create_post` takes `images` (1 to 20, with alt text) or `video` (MP4). Files come from a public https URL or, for a server running locally, an absolute file path (shared `src/media.ts`); the agent's reason names each file for the approver. The recommended X and LinkedIn policies hold posts and name the like, repost and reaction operations, so uploads are not each held for approval. X needs the `media.write` scope.
-- `@alter-ai/gmail-mcp` adds the Gmail signature of the account's primary address to every send and draft, as text and HTML (`include_signature: false` leaves it out).
-- `@alter-ai/gmail-mcp` `send_email` and `create_draft` take `from`: the primary address or a verified Gmail alias, with its display name and its own signature; other addresses are refused with the list of ones that work.
-- `@alter-ai/gmail-mcp`: the HTML version of a message sets its font (Arial, 14px, as Gmail's editor sends), so clients do not fall back to their own (Outlook uses Times New Roman), and lines starting with `- `, `* ` or `•` become a list with space between the items. The signature now sits directly under the last line, with no blank line or `-- ` separator, as Gmail places it.
-- `@alter-ai/notion-mcp`: `update_page` (title and properties from plain values, silent), `edit_page` (replace content, or find and replace; keeps child pages unless allowed), `create_database` and `add_database_columns` (typed columns), `move_page`, `trash_page` and `restore_page` (pages and databases); `create_page` takes `properties` for database rows. The recommended policy now holds deletes and moves for approval instead of blocking deletes, and the README no longer says appended Markdown escapes a hold on sends (Alter classifies it as `send`).
-- `slack-approvals` lists email attachments and shows the images and video on LinkedIn posts and the media on X posts.
-- `@alter-ai/linkedin-mcp`: `get_profile`, `create_post`, `comment_on_post`, `react_to_post` (held for approval under the recommended policy) and `check_approval`, on LinkedIn's official API only. `create_post` takes an optional `link` that LinkedIn shows as an article card.
+## Unreleased
+
+### Distribution, Docs & Testing
+- Rewrote root [README.md](README.md) around the multi-user isolation thesis, "what the server holds vs. never holds" comparison, recommended starting policy, and Enterprise / Company IdP path.
+- Added the **Built with Alter** badge and Enterprise / Company IdP pointer to all package READMEs (`gmail-mcp`, `linkedin-mcp`, `x-mcp`, `notion-mcp`, and `slack-approvals`).
+- Added Official MCP Registry manifests (`server.json`), `"mcpName"` package fields, automated registry publishing workflow (`.github/workflows/publish-registry.yml`), and root `glama.json`.
+- Added GitHub Issue Forms (`.github/ISSUE_TEMPLATE/request-mcp-server.yml` and `bug-report.yml`) to collect votes and requests for upcoming multi-user servers.
+- Added [docs/idp-quickstart.md](docs/idp-quickstart.md) (5-minute Auth0 / Okta free-tier OIDC setup) and [docs/demo-script.md](docs/demo-script.md) (75-second Alice-vs-Bob isolation demo script).
+- Extended shared tests (`tests/tool-rules.test.ts` and `tests/hosted.test.ts`, enforced by `scripts/check-shared.mjs`) to verify registry metadata, package README badges, and explicit two-user grant isolation on hosted Workers.
+
+## 0.1.0 (unreleased — initial release baseline)
+
+### Multi-User MCP Servers
+- `@alter-ai/gmail-mcp`: `search_emails`, `read_email`, `create_draft`, `send_email` (held for approval under the recommended policy), and `check_approval`. Supports verified `from` aliases, automatic Gmail signatures (plain text and Arial 14px HTML), and file attachments up to 5 MB total.
+- `@alter-ai/linkedin-mcp`: `get_profile`, `create_post`, `comment_on_post`, `react_to_post` (posts, comments, and reactions held for approval under the recommended policy), and `check_approval` on LinkedIn's official API only. Supports article link cards, 1–20 images with alt text, and MP4 video.
+- `@alter-ai/x-mcp`: `get_profile`, `search_posts`, `get_mentions`, `create_post` (with `reply_to` and up to 4 images, a GIF, or a video via chunked upload), `like_post`, `repost` (posts, likes, and reposts held for approval), and `check_approval` on X's official API only.
+- `@alter-ai/notion-mcp`: `search`, `read_page` (Markdown), `query_database`, `create_page` (with typed database properties), `append_to_page`, `update_page`, `edit_page`, `create_database`, `add_database_columns`, `move_page`, `trash_page`, `restore_page`, `add_comment`, and `check_approval` on Notion API `2026-03-11`; deletes and moves held for approval under the recommended policy.
+
+### Multi-User Hosting & Shared Architecture
+- Cloudflare Worker remote hosting (`src/worker.ts`, `src/hosted.ts`, `wrangler.jsonc`) on every server: stateless Streamable HTTP behind OAuth 2.1 (`@cloudflare/workers-oauth-provider`). Each person signs in through the Alter app's OIDC identity provider, is checked against `ALLOWED_USERS`, and receives a token pinned strictly to their own delegated connection.
+- Shared `src/alter.ts` supports `GET`, `POST`, `PATCH`, and `PUT` plus raw byte bodies; shared `src/media.ts` reads media from public `https` URLs (or local absolute paths when running locally) and surfaces sources to the approver.
+- Shared `tests/tool-rules.test.ts` and `scripts/check-shared.mjs` enforce MCP directory rules (tool names, titles, descriptions, object input schemas, all four hints, `check_approval`, package metadata, and README server table sync) across every server.
+
+### Companion Approvals
+- `slack-approvals`: Cloudflare Worker that turns Alter's `approval.requested` webhooks into interactive Slack messages displaying exact held content (including email attachments, LinkedIn media, and X media) with **Approve** and **Deny** buttons decided as the clicking approver.

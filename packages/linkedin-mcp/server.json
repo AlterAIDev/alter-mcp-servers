@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AlterAIDev/linkedin-mcp",
+  "title": "Alter LinkedIn MCP Server",
+  "description": "Multi-user LinkedIn MCP server on the official API with approvals and audit via Alter.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/AlterAIDev/multi-user-mcp-servers",
+    "source": "github",
+    "subfolder": "packages/linkedin-mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@alter-ai/linkedin-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ALTER_AGENT_API_KEY",
+          "description": "Alter agent API key (the only secret the server holds; never a LinkedIn token).",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "ALTER_ACCOUNT",
+          "description": "Optional LinkedIn account to use when more than one is delegated to the agent.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

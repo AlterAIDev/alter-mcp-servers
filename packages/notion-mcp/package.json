@@ -1,5 +1,6 @@
 {
   "name": "@alter-ai/notion-mcp",
+  "mcpName": "io.github.AlterAIDev/notion-mcp",
   "version": "0.1.0",
   "description": "Notion MCP server where the agent never holds a Notion token: search, read pages as Markdown, query databases, create and add to pages and comment, with policy and approvals enforced and every call audited, backed by Alter.",
   "license": "MIT",
@@ -53,6 +54,9 @@
     "notion-mcp",
     "ai-agents",
     "human-in-the-loop",
+    "multi-user",
+    "oauth",
+    "zero-trust",
     "alter"
   ],
   "devDependencies": {

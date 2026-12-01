@@ -1,0 +1,52 @@
+name: publish-mcp-registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      server:
+        description: "Optional package folder name (e.g. gmail-mcp). Leave blank to publish every *-mcp server."
+        required: false
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to Official MCP Registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          chmod +x ./mcp-publisher
+
+      - name: Authenticate via GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish server manifests
+        env:
+          TARGET_SERVER: ${{ inputs.server }}
+        run: |
+          PUBLISHER="$PWD/mcp-publisher"
+          if [ -n "$TARGET_SERVER" ]; then
+            DIRS="packages/$TARGET_SERVER"
+          else
+            DIRS=$(ls -d packages/*-mcp)
+          fi
+          for dir in $DIRS; do
+            if [ ! -f "$dir/server.json" ]; then
+              echo "Missing $dir/server.json" >&2
+              exit 1
+            fi
+            echo "Publishing $dir/server.json..."
+            (cd "$dir" && "$PUBLISHER" publish)
+          done

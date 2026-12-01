@@ -1,5 +1,6 @@
 {
   "name": "@alter-ai/linkedin-mcp",
+  "mcpName": "io.github.AlterAIDev/linkedin-mcp",
   "version": "0.1.0",
   "description": "LinkedIn MCP server on LinkedIn's official API only (no scraping): post, comment and react, with posts held for human approval and every call audited, backed by Alter.",
   "license": "MIT",
@@ -54,6 +55,9 @@
     "linkedin-api",
     "ai-agents",
     "human-in-the-loop",
+    "multi-user",
+    "oauth",
+    "zero-trust",
     "alter"
   ],
   "devDependencies": {
