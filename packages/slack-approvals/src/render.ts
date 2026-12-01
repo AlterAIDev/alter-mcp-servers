@@ -61,6 +61,12 @@ const TOOL_TITLES: Record<string, string> = {
   "jira.update_issue": "Update a Jira issue",
   "jira.add_comment": "Comment on a Jira issue",
   "jira.transition_issue": "Transition a Jira issue",
+  "hubspot.create_contact": "Create a HubSpot contact",
+  "hubspot.update_contact": "Update a HubSpot contact",
+  "hubspot.create_deal": "Create a HubSpot deal",
+  "hubspot.update_deal": "Update a HubSpot deal",
+  "hubspot.create_ticket": "Create a HubSpot ticket",
+  "hubspot.update_ticket": "Update a HubSpot ticket",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -234,6 +240,12 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
     }
     const transitionId = str(record(body.transition)?.id);
     if (transitionId) return [{ label: "Jira transition", text: `Transition id: ${transitionId}` }];
+  }
+  if (str(summary.provider_id) === "hubspot" && record(body.properties)) {
+    const lines = Object.entries(record(body.properties)!)
+      .filter(([, value]) => value !== null && value !== undefined && String(value).length > 0)
+      .map(([key, value]) => `${key}: ${String(value)}`);
+    if (lines.length) return [{ label: `HubSpot CRM (${str(summary.path_summary) ?? "record"})`, text: lines.join("\n") }];
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];
