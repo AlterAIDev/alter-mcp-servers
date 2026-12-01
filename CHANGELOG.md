@@ -4,6 +4,9 @@ All notable changes to the Alter multi-user MCP servers are documented here.
 
 ## Unreleased
 
+### New Servers
+- `@alter-ai/slack-mcp`: `list_channels`, `read_channel`, `read_thread`, `list_users`, `get_user`, `post_message`, `send_dm`, `update_message`, `add_reaction`, and `check_approval` (posts, DMs, and edits held for approval under the recommended policy). `slack-approvals` renders held Slack messages with destination channel, thread, and message text.
+
 ### Distribution, Docs & Testing
 - Rewrote root [README.md](README.md) around the multi-user isolation thesis, "what the server holds vs. never holds" comparison, recommended starting policy, and Enterprise / Company IdP path.
 - Added the **Built with Alter** badge and Enterprise / Company IdP pointer to all package READMEs (`gmail-mcp`, `linkedin-mcp`, `x-mcp`, `notion-mcp`, and `slack-approvals`).
