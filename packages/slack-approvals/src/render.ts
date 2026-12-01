@@ -50,6 +50,10 @@ const TOOL_TITLES: Record<string, string> = {
   "google_calendar.respond_to_event": "Respond to a calendar invitation",
   "google_drive.share_file": "Share a Google Drive file",
   "google_drive.create_file": "Create a Google Drive file",
+  "github.comment_on_issue": "Comment on a GitHub issue or PR",
+  "github.create_pull_request": "Create a GitHub pull request",
+  "github.merge_pull_request": "Merge a GitHub pull request",
+  "github.create_issue": "Create a GitHub issue",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -177,6 +181,23 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
   if (str(summary.provider_id) === "google" && str(body.role) && str(body.type)) {
     const target = str(body.emailAddress) ?? str(body.domain) ?? str(body.type);
     return [{ label: "Google Drive share", text: `Grant ${str(body.role)} to ${str(body.type)}: ${target}` }];
+  }
+  if (str(summary.provider_id) === "github") {
+    const mergeMethod = str(body.merge_method);
+    if (mergeMethod) {
+      const lines = [`Method: ${mergeMethod}`, str(body.commit_title), str(body.commit_message)].filter(Boolean);
+      return [{ label: `Merge PR (${str(summary.path_summary) ?? "GitHub"})`, text: lines.join("\n") }];
+    }
+    const title = str(body.title);
+    const md = str(body.body);
+    if (title) {
+      const head = str(body.head);
+      const base = str(body.base);
+      const sections = [{ label: head && base ? `Pull request (${head} → ${base})` : "GitHub title", text: title }];
+      if (md) sections.push({ label: "Body", text: md });
+      return sections;
+    }
+    if (md) return [{ label: `GitHub comment (${str(summary.path_summary) ?? "issue"})`, text: md }];
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];
