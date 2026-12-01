@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "description": "Multi-user HubSpot CRM MCP server where the server never holds a HubSpot token: search and read contacts, companies, deals and tickets, and create/update CRM records with writes held for human approval and every call audited, backed by Alter.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Alter AI <oss@alterauth.com>",
   "repository": {
     "type": "git",

@@ -1,4 +1,4 @@
-name: publish-mcp-registry
+name: publish-release
 
 on:
   release:
@@ -9,16 +9,103 @@ on:
         description: "Optional package folder name (e.g. gmail-mcp). Leave blank to publish every *-mcp server."
         required: false
         type: string
+      skip_npm:
+        description: "Skip npm publish (use if packages are already on npm and you only want to publish to the Official MCP Registry)."
+        required: false
+        default: false
+        type: boolean
 
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 
 jobs:
-  publish:
+  publish-npm:
+    name: Publish packages to npm
+    if: ${{ inputs.skip_npm != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1  # v4.3.0
+        with:
+          version: 10.34.5
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+      - name: Publish server packages to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
+          TARGET_SERVER: ${{ inputs.server }}
+        run: |
+          set -euo pipefail
+          if [ -n "$TARGET_SERVER" ]; then
+            if [[ ! "$TARGET_SERVER" =~ ^[a-z0-9-]+-mcp$ ]]; then
+              echo "Invalid server folder name: $TARGET_SERVER" >&2
+              exit 1
+            fi
+            DIRS=("packages/$TARGET_SERVER")
+          else
+            DIRS=(packages/*-mcp)
+          fi
+
+          for dir in "${DIRS[@]}"; do
+            if [ ! -f "$dir/package.json" ]; then
+              echo "Missing $dir/package.json" >&2
+              exit 1
+            fi
+            NAME=$(node -p "JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).name" "$dir/package.json")
+            VERSION=$(node -p "JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).version" "$dir/package.json")
+
+            if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+              echo "Already published on npm: ${NAME}@${VERSION} — skipping."
+              continue
+            fi
+
+            if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+              echo "NPM_TOKEN secret is not set. Add an npm granular access token for @alter-ai under Settings -> Secrets and variables -> Actions, or publish locally with 'pnpm -r publish --access public' and re-run with skip_npm=true." >&2
+              exit 1
+            fi
+
+            echo "Publishing ${NAME}@${VERSION} from $dir..."
+            (cd "$dir" && pnpm publish --access public --no-git-checks)
+
+            # Wait briefly for npm registry propagation before Official MCP Registry verifies mcpName.
+            for attempt in 1 2 3 4 5 6; do
+              if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+                break
+              fi
+              if [ "$attempt" -eq 6 ]; then
+                echo "Timed out waiting for ${NAME}@${VERSION} to appear on npm." >&2
+                exit 1
+              fi
+              sleep 5
+            done
+          done
+
+  publish-registry:
     name: Publish to Official MCP Registry
+    needs: publish-npm
+    if: ${{ always() && !cancelled() && (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -26,6 +113,7 @@ jobs:
 
       - name: Install mcp-publisher
         run: |
+          set -euo pipefail
           curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
           chmod +x ./mcp-publisher
 
@@ -36,17 +124,34 @@ jobs:
         env:
           TARGET_SERVER: ${{ inputs.server }}
         run: |
+          set -euo pipefail
           PUBLISHER="$PWD/mcp-publisher"
           if [ -n "$TARGET_SERVER" ]; then
-            DIRS="packages/$TARGET_SERVER"
+            if [[ ! "$TARGET_SERVER" =~ ^[a-z0-9-]+-mcp$ ]]; then
+              echo "Invalid server folder name: $TARGET_SERVER" >&2
+              exit 1
+            fi
+            DIRS=("packages/$TARGET_SERVER")
           else
-            DIRS=$(ls -d packages/*-mcp)
+            DIRS=(packages/*-mcp)
           fi
-          for dir in $DIRS; do
+
+          for dir in "${DIRS[@]}"; do
             if [ ! -f "$dir/server.json" ]; then
               echo "Missing $dir/server.json" >&2
               exit 1
             fi
             echo "Publishing $dir/server.json..."
-            (cd "$dir" && "$PUBLISHER" publish)
+            set +e
+            OUT=$(cd "$dir" && "$PUBLISHER" publish 2>&1)
+            STATUS=$?
+            set -e
+            echo "$OUT"
+            if [ "$STATUS" -ne 0 ]; then
+              if echo "$OUT" | grep -qiE "already exists|409|duplicate"; then
+                echo "Already published in Official MCP Registry for $dir — skipping."
+              else
+                exit "$STATUS"
+              fi
+            fi
           done

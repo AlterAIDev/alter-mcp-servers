@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "description": "Notion MCP server where the agent never holds a Notion token: search, read pages as Markdown, query databases, create and add to pages and comment, with policy and approvals enforced and every call audited, backed by Alter.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Alter AI <oss@alterauth.com>",
   "repository": {
     "type": "git",
