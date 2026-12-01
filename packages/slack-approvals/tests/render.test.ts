@@ -128,6 +128,15 @@ test("a held Jira issue create shows project, type and summary", () => {
   assert.deepEqual(sections, [{ label: "Jira issue", text: "Project: SEC\nType: Bug\nSummary: Tighten webhook timeout" }]);
 });
 
+test("a held HubSpot CRM write lists its properties", () => {
+  const sections = contentSections({
+    provider_id: "hubspot",
+    path_summary: "/crm/v3/objects/deals/101",
+    body_as_sent: { properties: { dealstage: "closedwon", amount: "75000" } },
+  });
+  assert.deepEqual(sections, [{ label: "HubSpot CRM (/crm/v3/objects/deals/101)", text: "dealstage: closedwon\namount: 75000" }]);
+});
+
 test("a request with no content in the summary says to review it in the Wallet", () => {
   assert.match(contentSections({ method: "POST" })[0]?.text ?? "", /Alter Wallet/);
   assert.equal(contentSections({ body_as_sent: { foo: 1 } })[0]?.label, "Request body");
