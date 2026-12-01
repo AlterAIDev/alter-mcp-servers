@@ -6,7 +6,7 @@
 
 **Shared service accounts are why multi-user agents fail security review.** These MCP servers **never hold the provider token**. One server serves Alice and Bob with full isolation, server-side policy, human approvals the client cannot skip, and per-person audit logs.
 
-Unlike a gateway that still uses a shared upstream credential, each server makes the actual API call as the signed-in user. **12 open-source, secure servers** built on [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) (local or Cloudflare Workers with OAuth 2.1, official APIs only — same pattern works for [130+ providers](https://alterauth.com/integrations/)). See the [75-second Alice-vs-Bob walkthrough](docs/demo-script.md).
+Unlike a gateway that still uses a shared upstream credential, each server makes the actual API call as the signed-in user. **12 open-source, secure servers** built on [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) — run locally, deploy on Cloudflare Workers (OAuth 2.1), or host both the MCP servers and Alter together in your own infrastructure (or have us host both). Official APIs only. See the [75-second Alice-vs-Bob walkthrough](docs/demo-script.md).
 
 ## Two users, one server, full isolation
 
@@ -71,7 +71,7 @@ Secrets on the server:   ALTER_AGENT_API_KEY + ALTER_SIGNIN_KEY (zero provider t
 
 </details>
 
-**Which MCP server do you want next?** Evaluating **Salesforce**, **Microsoft Teams / Outlook**, **Zendesk**, **Confluence**, and **Figma**. [Request a server](https://github.com/AlterAIDev/multi-user-mcp-servers/issues/new?template=request-mcp-server.yml) · [Vote in Discussions](https://github.com/AlterAIDev/multi-user-mcp-servers/discussions).
+**Need another provider?** You can build your own multi-user MCP server for any of the **[130+ providers in Alter](https://alterauth.com/integrations/)** — see [Build your own MCP server](#build-your-own-mcp-server-130-alter-providers) below.
 
 ## Recommended starting policy & audit
 
@@ -105,10 +105,43 @@ pnpm install && pnpm build
 claude mcp add gmail --env ALTER_AGENT_API_KEY=<agent key> -- node "$PWD/packages/gmail-mcp/dist/index.js"
 ```
 
-## Enterprise / Company IdP
+## Build your own MCP server (130+ Alter providers)
+
+These 12 servers are examples of one reusable pattern: an MCP server that holds only an Alter agent key and proxies every call through Alter. You can build a secure, multi-user MCP server for **any of the [130+ providers in Alter](https://alterauth.com/integrations/)** in minutes.
+
+### Option 1 — Clone a server in this repo (includes local stdio + Cloudflare Workers OAuth 2.1)
+
+1. **Pick a provider in Alter** from [alterauth.com/integrations](https://alterauth.com/integrations/), add it to your Alter app with your OAuth client and scopes, and create an agent with those scopes.
+2. **Copy the closest existing server** (`packages/github-mcp` for REST APIs, `packages/linear-mcp` for GraphQL):
+   ```bash
+   cp -r packages/github-mcp packages/<provider>-mcp
+   ```
+3. **Point the copied package at your provider:**
+   - Update `package.json` (`name`, `mcpName`, `bin`, `description`), `server.json`, `wrangler.jsonc`, and `SERVER_NAME` in `src/server.ts`.
+   - Set your Alter provider ID in `src/index.ts` (`createAlterCaller(..., "<provider>", SERVER_NAME)`) and `src/worker.ts` (`provider: "<provider>"`).
+   - Leave `src/alter.ts`, `src/hosted.ts`, `tests/hosted.test.ts`, and `tests/tool-rules.test.ts` untouched — they handle zero-token proxying, OAuth 2.1 sign-in, per-user grant isolation, approvals, and directory checks automatically.
+4. **Write your tools in `src/server.ts` using `caller.proxy(...)`** (never handle OAuth tokens directly — Alter injects the signed-in user's token, enforces policy/approvals, and logs the call):
+   ```ts
+   const outcome = await caller.proxy({
+     method: "POST",
+     url: "https://api.example.com/v1/items",
+     json: { title },
+     tool: "create_item",
+     reason: `Create item: ${title}`,
+   });
+   if (outcome.kind === "pending") return ok(describePending(outcome, `creating ${title}`));
+   ```
+   Set all four MCP tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) on every tool, and include `check_approval` if any tool writes or sends data.
+5. **Verify:** Add your server to the [Servers](#servers) catalog above and run `pnpm install && pnpm typecheck && pnpm test && pnpm build`.
+
+### Option 2 — Build in your own codebase (TypeScript or Python)
+
+No code from this repository is required. Give your MCP server an `ALTER_AGENT_API_KEY` and route every provider API call through the Alter SDK (`agent.proxyRequest` in TypeScript, `agent.proxy_request` in Python). Follow [Build a multi-user server](https://docs.alterauth.com/guides/build-a-multi-user-server) or connect the [Alter MCP server](https://docs.alterauth.com/mcp) to scaffold it with your AI client.
+
+## Hosting & Enterprise / Company IdP
 
 - **Works with any OIDC IdP:** Okta, Microsoft Entra ID, Auth0, WorkOS, Clerk, or any standard OIDC provider.
-- **Company-wide policy, audit to SIEM, and on-prem vault → [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers).**
+- **Host the MCP servers and Alter your way:** Run Alter Cloud with self-hosted Cloudflare Workers, **self-host Alter alongside the MCP servers** in your own VPC / on-prem vault, or **have us host both** for your organization — with company-wide policy and audit streaming to your SIEM.
 - **Deploying for your team?** **[Book a 20-minute architecture review](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)** or email [founders@alterauth.com](mailto:founders@alterauth.com).
 
 ## Docs & contributing
@@ -116,7 +149,7 @@ claude mcp add gmail --env ALTER_AGENT_API_KEY=<agent key> -- node "$PWD/package
 - [Hosted OAuth 2.1 sign-in & security model](docs/hosted-sign-in.md) — consent flow, trust boundaries, token lifetimes
 - [5-minute Auth0 / Okta IdP quickstart](docs/idp-quickstart.md) — set up a free-tier IdP for two-user testing
 - [75-second two-user demo script](docs/demo-script.md) — Alice vs. Bob isolation walkthrough
-- [Build your own server & contributing](CONTRIBUTING.md) — add a new server, directory checks, or use the [Alter SDK](https://docs.alterauth.com/guides/build-a-multi-user-server) in your own codebase
+- [Contributing & directory rules](CONTRIBUTING.md) — shared-file checks, Slack approval renderers, and local dev commands
 
 ---
 
