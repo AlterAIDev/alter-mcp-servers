@@ -57,6 +57,10 @@ const TOOL_TITLES: Record<string, string> = {
   "linear.create_issue": "Create a Linear issue",
   "linear.update_issue": "Update a Linear issue",
   "linear.add_comment": "Comment on a Linear issue",
+  "jira.create_issue": "Create a Jira issue",
+  "jira.update_issue": "Update a Jira issue",
+  "jira.add_comment": "Comment on a Jira issue",
+  "jira.transition_issue": "Transition a Jira issue",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -217,6 +221,19 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
       ].filter(Boolean);
       if (lines.length) return [{ label: op, text: lines.join("\n") }];
     }
+  }
+  if (str(summary.provider_id) === "atlassian") {
+    const fields = record(body.fields);
+    if (fields) {
+      const lines = [
+        str(record(fields.project)?.key) ? `Project: ${str(record(fields.project)?.key)}` : undefined,
+        str(record(fields.issuetype)?.name) ? `Type: ${str(record(fields.issuetype)?.name)}` : undefined,
+        str(fields.summary) ? `Summary: ${str(fields.summary)}` : undefined,
+      ].filter(Boolean);
+      if (lines.length) return [{ label: "Jira issue", text: lines.join("\n") }];
+    }
+    const transitionId = str(record(body.transition)?.id);
+    if (transitionId) return [{ label: "Jira transition", text: `Transition id: ${transitionId}` }];
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];
