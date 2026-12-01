@@ -6,7 +6,7 @@
 
 **Shared service accounts are why multi-user agents fail security review.** These MCP servers **never hold the provider token**. The same server serves Alice and Bob with full isolation, human approvals the AI client cannot skip, and an audit row that names the person.
 
-Open-source, multi-user MCP servers for **Gmail**, **Notion**, **LinkedIn**, and **X** — run locally or hosted on Cloudflare Workers with OAuth 2.1 sign-in. The same pattern works for any of the [130+ providers Alter supports](https://alterauth.com/integrations/): copy a server, point its tools at the provider's official API, and [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) handles credentials, policies, approvals, and audit.
+Twelve open-source, multi-user MCP servers — **Gmail**, **Google Calendar**, **Google Drive**, **Slack**, **GitHub**, **Linear**, **Jira**, **HubSpot**, **Stripe**, **Notion**, **LinkedIn**, and **X** — run locally or hosted on Cloudflare Workers with OAuth 2.1 sign-in. The same pattern works for any of the [130+ providers Alter supports](https://alterauth.com/integrations/): copy a server, point its tools at the provider's official API, and [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) handles credentials, policies, approvals, and audit.
 
 ## Two users, one server, full isolation
 
@@ -28,7 +28,7 @@ Secrets on the server:       ALTER_AGENT_API_KEY + ALTER_SIGNIN_KEY (zero provid
 
 | What the MCP server holds | What the MCP server **never** holds |
 |---|---|
-| Only an [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) agent key (`ALTER_AGENT_API_KEY`) | Gmail, Notion, LinkedIn, or X OAuth tokens |
+| Only an [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) agent key (`ALTER_AGENT_API_KEY`) | Gmail, Slack, GitHub, Jira, HubSpot, Stripe, Notion, or any other provider OAuth tokens |
 | When hosted on Cloudflare: an Alter sign-in key (`ALTER_SIGNIN_KEY`) and hashed per-user session tokens in KV | User passwords or your identity provider's client secret |
 | Zero persistent provider credentials on disk, in env vars, or in Workers KV | Shared service-account keys that mix Alice's and Bob's access |
 
@@ -51,7 +51,7 @@ Alter stores each person's provider credential, injects it per request after ver
 | [HubSpot](packages/hubspot-mcp) | `@alter-ai/hubspot-mcp` | `search_records`, `list_records`, `get_record`, `create_contact`, `update_contact`, `create_deal`, `update_deal`, `create_ticket`, `update_ticket`, `check_approval` | Contact, deal and ticket writes |
 | [Stripe](packages/stripe-mcp) | `@alter-ai/stripe-mcp` | `get_balance`, `search_customers`, `get_customer`, `list_invoices`, `list_subscriptions`, `list_payment_intents`, `create_customer`, `create_invoice`, `send_invoice`, `create_refund`, `check_approval` | Refunds, invoices and customer creates |
 
-**Which MCP server do you want next?** Coming next on the roadmap: **Slack**, **Google Calendar**, **Google Drive**, and **GitHub**. [Request a server](https://github.com/AlterAIDev/multi-user-mcp-servers/issues/new?template=request-mcp-server.yml) or vote in [Discussions](https://github.com/AlterAIDev/multi-user-mcp-servers/discussions).
+**Which MCP server do you want next?** Candidates we're evaluating next: **Salesforce**, **Microsoft Teams / Outlook**, **Zendesk**, **Confluence**, and **Figma**. [Request a server](https://github.com/AlterAIDev/multi-user-mcp-servers/issues/new?template=request-mcp-server.yml) or vote in [Discussions](https://github.com/AlterAIDev/multi-user-mcp-servers/discussions).
 
 Gmail sends and drafts carry your Gmail signature and attachments; LinkedIn posts take images or a video, and X posts take images, a GIF or a video. Files come from a public URL, or a local file when the server runs on your computer, and the approver sees where each one came from. Every server uses only the provider's official API.
 

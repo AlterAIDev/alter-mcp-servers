@@ -4,6 +4,9 @@ All notable changes to the Alter multi-user MCP servers are documented here.
 
 ## Unreleased
 
+### Security
+- Bumped transitive `cross-spawn` from `7.0.6` to `7.1.2` via `pnpm.overrides` (`^7.1.0`) to resolve `GHSA-ghv9-86vm-4v8m` / `CVE-2026-137199` while keeping Node 20 compatibility.
+
 ### New Servers
 - `@alter-ai/slack-mcp`: `list_channels`, `read_channel`, `read_thread`, `list_users`, `get_user`, `post_message`, `send_dm`, `update_message`, `add_reaction`, and `check_approval` (posts, DMs, and edits held for approval under the recommended policy). `slack-approvals` renders held Slack messages with destination channel, thread, and message text.
 - `@alter-ai/google-calendar-mcp`: `list_calendars`, `list_events`, `get_event`, `check_free_busy`, `create_event`, `update_event`, `respond_to_event`, and `check_approval` (event creates, updates, and RSVPs held for approval under the recommended policy). `slack-approvals` renders held calendar events with title, time window, and attendees.
