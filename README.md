@@ -1,12 +1,12 @@
-# Multi-User MCP Servers
+# Secure Multi-User MCP Servers
 
 [![Built with Alter](https://img.shields.io/badge/Built_with-Alter-111111?style=flat)](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)
 [![M8ven Score](https://m8ven.ai/badge/mcp/alteraidev-alter-mcp-servers-vx7xd3?v=335b03864009feac496fd76712331866)](https://m8ven.ai/mcp/alteraidev-alter-mcp-servers-vx7xd3?s=readme)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Shared service accounts are why multi-user agents fail security review.** These MCP servers **never hold the provider token**. One server serves Alice and Bob with full isolation, human approvals the AI client cannot skip, and an audit row that names the person.
+**Shared service accounts are why multi-user agents fail security review.** These MCP servers **never hold the provider token**. One server serves Alice and Bob with full user isolation, server-side **policies and human approvals** the AI client cannot skip, and **per-person audit logs**.
 
-12 open-source servers built on [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) — run locally or host on Cloudflare Workers with OAuth 2.1 sign-in. Official APIs only. The same pattern works for any of the [130+ providers Alter supports](https://alterauth.com/integrations/).
+12 open-source, secure MCP servers built on [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) — run locally or host on Cloudflare Workers with OAuth 2.1 sign-in. Official APIs only. The same pattern works for any of the [130+ providers Alter supports](https://alterauth.com/integrations/).
 
 ## Two users, one server, full isolation
 
@@ -24,7 +24,7 @@ Secrets on the server:   ALTER_AGENT_API_KEY + ALTER_SIGNIN_KEY (zero provider t
 
 > Run or record this 75-second two-user walkthrough yourself → [docs/demo-script.md](docs/demo-script.md).
 
-## What the server holds vs. never holds
+## Security, policy, and audit
 
 | What the MCP server holds | What the MCP server **never** holds |
 |---|---|
@@ -34,6 +34,11 @@ Secrets on the server:   ALTER_AGENT_API_KEY + ALTER_SIGNIN_KEY (zero provider t
 ```text
 AI client ──MCP──▶ MCP server (no token) ──agent key──▶ Alter (policy · approvals · audit) ──user token──▶ Official API
 ```
+
+- **Zero token exfiltration:** No provider tokens sit on disk, in env vars, or in KV. A leaked agent key only reaches what policy permits and revokes in one place.
+- **Prompt-injection-proof policy & approvals:** Policies and human approval gates run in Alter, outside the model and MCP client — neither a prompt nor a misbehaving client can bypass them.
+- **Strict per-user isolation (OAuth 2.1):** Each hosted access token is bound to one OIDC-verified user (`ALLOWED_USERS` allowlist; only token hashes stored in KV).
+- **Per-person audit logs:** Every read, write, approval, and denial logs the person, agent, tool, and outcome — ready to stream to your SIEM.
 
 ## Servers
 
@@ -64,7 +69,7 @@ AI client ──MCP──▶ MCP server (no token) ──agent key──▶ Alte
 
 **Which MCP server do you want next?** Evaluating **Salesforce**, **Microsoft Teams / Outlook**, **Zendesk**, **Confluence**, and **Figma**. [Request a server](https://github.com/AlterAIDev/multi-user-mcp-servers/issues/new?template=request-mcp-server.yml) · [Vote in Discussions](https://github.com/AlterAIDev/multi-user-mcp-servers/discussions).
 
-## Recommended starting policy
+## Recommended starting policy & audit
 
 **Allow reads. Approve every send. Block deletes.** Alter enforces policies per operation family (`read`, `write`, `send`, `delete`, `payment`, `admin`) on its side — a prompt injection or misbehaving client cannot bypass them:
 
@@ -78,7 +83,7 @@ echo '{"when": {"family": ["delete"]}, "effect": "deny"}' | \
   alter policy rules create --app <app-id> --agent <agent-id> --body - --name "Block deletes"
 ```
 
-Reads run automatically with no prompt fatigue. Approve held actions in the Alter Wallet or in Slack with [`slack-approvals`](packages/slack-approvals).
+Reads run automatically with no prompt fatigue. Approve held actions in the Alter Wallet or in Slack with [`slack-approvals`](packages/slack-approvals). Every call — allowed, held, approved, or denied — is recorded in Alter's per-person audit log.
 
 ## Quick start (<10 minutes)
 
