@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a bug in one of the MCP servers or slack-approvals.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@alter-ai/gmail-mcp"
+        - "@alter-ai/linkedin-mcp"
+        - "@alter-ai/x-mcp"
+        - "@alter-ai/notion-mcp"
+        - "slack-approvals"
+        - "Other / repo-wide"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Deployment mode
+      options:
+        - "Local (stdio)"
+        - "Hosted (Cloudflare Worker / remote OAuth)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include steps to reproduce and any sanitized error output (never paste API keys or tokens).
+    validations:
+      required: true

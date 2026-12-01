@@ -1,5 +1,6 @@
 {
   "name": "@alter-ai/x-mcp",
+  "mcpName": "io.github.AlterAIDev/x-mcp",
   "version": "0.1.0",
   "description": "X (Twitter) MCP server on X's official API only: search, mentions, posting, likes and reposts, with posts held for human approval and every call audited, backed by Alter.",
   "license": "MIT",
@@ -55,6 +56,9 @@
     "twitter-mcp",
     "ai-agents",
     "human-in-the-loop",
+    "multi-user",
+    "oauth",
+    "zero-trust",
     "alter"
   ],
   "devDependencies": {

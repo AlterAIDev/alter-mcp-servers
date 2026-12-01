@@ -3,7 +3,8 @@
 // a new server copied from an existing one is checked from its first test run.
 // They cover what MCP directories and trust indexes review (OpenAI's app
 // directory checks tool names, titles, descriptions, input schemas and the hints;
-// M8ven grades all four hints) plus this repository's own conventions.
+// M8ven grades all four hints; the Official MCP Registry checks mcpName and
+// server.json) plus this repository's own conventions.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
@@ -18,15 +19,40 @@ import type { AlterCaller } from "../src/alter.js";
 import * as serverModule from "../src/server.js";
 
 type Factory = (caller: AlterCaller, options: { log: () => void }) => McpServer;
-type PackageJson = { name?: string; description?: string; license?: string; repository?: { url?: string }; bin?: Record<string, string> };
+type PackageJson = {
+  name?: string;
+  mcpName?: string;
+  version?: string;
+  description?: string;
+  license?: string;
+  repository?: { url?: string };
+  bin?: Record<string, string>;
+};
+type ServerManifest = {
+  name?: string;
+  title?: string;
+  description?: string;
+  version?: string;
+  repository?: { url?: string; source?: string; subfolder?: string };
+  packages?: {
+    registryType?: string;
+    identifier?: string;
+    version?: string;
+    transport?: { type?: string };
+    environmentVariables?: { name?: string; isRequired?: boolean; isSecret?: boolean }[];
+  }[];
+};
 
 const HINTS = ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"] as const;
 // Claude and most MCP clients accept tool names of 1 to 64 characters; this repository uses snake_case.
 const TOOL_NAME = /^[a-z][a-z0-9_]{0,63}$/;
 const REPOSITORY = "github.com/AlterAIDev/multi-user-mcp-servers";
+const MCP_NAMESPACE = "io.github.AlterAIDev";
 
 const packageDir = basename(fileURLToPath(new URL("../../", import.meta.url)));
 const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as PackageJson;
+const manifest = JSON.parse(readFileSync(new URL("../../server.json", import.meta.url), "utf8")) as ServerManifest;
+const packageReadme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
 const readme = readFileSync(new URL("../../../../README.md", import.meta.url), "utf8");
 
 async function listTools() {
@@ -82,13 +108,39 @@ test("a server whose tools change anything offers a read-only check_approval", a
   assert.equal(check.annotations?.readOnlyHint, true, "check_approval: readOnlyHint");
 });
 
-test("package.json names, describes and licenses the package", () => {
+test("package.json names, describes, licenses and sets mcpName on the package", () => {
   assert.equal(pkg.name, `@alter-ai/${packageDir}`, "name");
+  assert.equal(pkg.mcpName, `${MCP_NAMESPACE}/${packageDir}`, "mcpName");
   assert.equal(serverModule.SERVER_NAME, pkg.name, "SERVER_NAME in src/server.ts");
   assert.ok(pkg.description?.trim(), "description");
   assert.equal(pkg.license, "MIT", "license");
   assert.ok(pkg.repository?.url?.includes(REPOSITORY), "repository.url");
   assert.ok(Object.keys(pkg.bin ?? {}).length > 0, "bin");
+});
+
+test("server.json matches package.json for the Official MCP Registry", () => {
+  assert.equal(manifest.name, pkg.mcpName, "server.json name");
+  assert.equal(manifest.version, pkg.version, "server.json version");
+  assert.ok(manifest.title?.trim(), "server.json title");
+  assert.ok(manifest.description?.trim(), "server.json description");
+  assert.ok((manifest.description?.length ?? 0) <= 100, "server.json description must be <= 100 chars");
+  assert.ok(manifest.repository?.url?.includes(REPOSITORY), "server.json repository.url");
+  assert.equal(manifest.repository?.source, "github", "server.json repository.source");
+  assert.equal(manifest.repository?.subfolder, `packages/${packageDir}`, "server.json repository.subfolder");
+  const npmPkg = manifest.packages?.find((entry) => entry.registryType === "npm");
+  assert.ok(npmPkg, "server.json must declare an npm package entry");
+  assert.equal(npmPkg.identifier, pkg.name, "server.json npm identifier");
+  assert.equal(npmPkg.version, pkg.version, "server.json npm version");
+  assert.equal(npmPkg.transport?.type, "stdio", "server.json transport.type");
+  const agentKey = npmPkg.environmentVariables?.find((env) => env.name === "ALTER_AGENT_API_KEY");
+  assert.ok(agentKey, "server.json must declare ALTER_AGENT_API_KEY");
+  assert.equal(agentKey.isRequired, true, "ALTER_AGENT_API_KEY isRequired");
+  assert.equal(agentKey.isSecret, true, "ALTER_AGENT_API_KEY isSecret");
+});
+
+test("package README carries the Built with Alter badge and link", () => {
+  assert.match(packageReadme, /Built with Alter/, "package README must include the Built with Alter badge");
+  assert.match(packageReadme, /https:\/\/alterauth\.com/, "package README must link back to alterauth.com");
 });
 
 test("the root README lists this server with exactly its tools", async () => {

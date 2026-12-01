@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Vote: Which MCP server do you want next?"
+    url: https://github.com/AlterAIDev/multi-user-mcp-servers/discussions
+    about: Upvote upcoming multi-user servers (Slack, Google Calendar, Google Drive, GitHub, Linear, Jira) or propose a new one.
+  - name: "Company IdP / Enterprise Architecture Review"
+    url: https://alterauth.com?utm_source=github&utm_medium=issue_template&utm_campaign=multi-user-mcp-servers
+    about: Talk to us about connecting your company OIDC IdP (Okta, Entra ID, Auth0, WorkOS), SIEM audit streaming, or on-prem vault.
+  - name: "Security Vulnerability"
+    url: https://github.com/AlterAIDev/multi-user-mcp-servers/blob/main/SECURITY.md
+    about: Report security vulnerabilities privately — never open a public issue.

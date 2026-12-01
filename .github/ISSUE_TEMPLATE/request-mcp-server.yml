@@ -1,0 +1,54 @@
+name: Request a multi-user MCP server
+description: Tell us which MCP server you want built next with zero provider tokens on the server.
+title: "[Server Request]: "
+labels: ["server-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every server in this repo holds only an Alter agent key — never the provider token — so one server can serve your whole team with per-user isolation, approvals, and audit logs.
+        Tell us which provider you want next.
+
+  - type: input
+    id: provider
+    attributes:
+      label: Provider / SaaS tool
+      description: Which service should this MCP server wrap?
+      placeholder: "e.g., Slack, Google Calendar, Google Drive, GitHub, Linear, Jira, Microsoft Teams, HubSpot"
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Multi-user use case
+      description: What are your users or agents trying to do, and why is a shared service account not an option?
+      placeholder: "e.g., Internal Slack bot that searches channels and posts updates as each employee rather than a shared bot token."
+    validations:
+      required: true
+
+  - type: textarea
+    id: policy
+    attributes:
+      label: Actions to allow, approve, or block
+      description: Which operations should run freely, which should wait for human approval, and which should be blocked?
+      placeholder: "Allow: reads and searches. Require approval: sends, external shares, merges. Block: deletes."
+    validations:
+      required: false
+
+  - type: input
+    id: idp
+    attributes:
+      label: Identity provider (optional)
+      description: What OIDC IdP do you use (Okta, Entra ID, Auth0, WorkOS, Clerk, etc.)?
+      placeholder: "e.g., Okta"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: review
+    attributes:
+      label: Architecture review (optional)
+      options:
+        - label: I'm deploying this for a team/company and would like a quick 20-minute IdP & policy walkthrough
+          required: false

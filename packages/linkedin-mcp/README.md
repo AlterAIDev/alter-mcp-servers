@@ -1,6 +1,8 @@
 # LinkedIn MCP server on the official API (`@alter-ai/linkedin-mcp`)
 
-A LinkedIn MCP server for AI agents that posts, comments and reacts through **LinkedIn's official API only**: no browser automation, no scraping, nothing that puts your account at risk. Posts and comments wait for a person's approval, and the server never holds a LinkedIn token. It is backed by [Alter](https://alterauth.com): Alter stores the LinkedIn credential, adds it to each request, enforces the policies you set on the agent, and records every call.
+[![Built with Alter](https://img.shields.io/badge/Built_with-Alter-111111?style=flat)](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)
+
+A LinkedIn MCP server for AI agents that posts, comments and reacts through **LinkedIn's official API only**: no browser automation, no scraping, nothing that puts your account at risk. Posts and comments wait for a person's approval, and the server never holds a LinkedIn token. It is backed by [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers): Alter stores the LinkedIn credential, adds it to each request, enforces the policies you set on the agent, and records every call.
 
 ## What it can and cannot do
 
@@ -31,7 +33,7 @@ Images are uploaded through Alter, which adds the member's token LinkedIn requir
 
 You need an Alter account and the [`alter` CLI](https://docs.alterauth.com/reference/cli), version 0.10 or later (policy changes need it). Replace `<app-id>` and `<agent-id>` below with your app's and agent's ids. Every step can also be done in the [Alter portal](https://portal.alterauth.com).
 
-**1. An Alter app with an identity provider** (Auth0, Clerk, Okta, WorkOS or another OIDC provider), so you can delegate your LinkedIn account to an agent. See [identity providers](https://docs.alterauth.com/admin/identity-provider).
+**1. An Alter app with an identity provider** (Auth0, Clerk, Okta, WorkOS, Entra ID, or another OIDC provider), so you can delegate your LinkedIn account to an agent. See [identity providers](https://docs.alterauth.com/admin/identity-provider) or the [5-minute Auth0 / Okta quickstart](https://github.com/AlterAIDev/multi-user-mcp-servers/blob/main/docs/idp-quickstart.md).
 
 **2. LinkedIn as a provider.** Create an app in the [LinkedIn developer portal](https://www.linkedin.com/developers/apps), add the **Sign In with LinkedIn using OpenID Connect** and **Share on LinkedIn** products (both self-service), and add it to your Alter app with the scopes `openid`, `profile`, `email` and `w_member_social`. See [LinkedIn provider setup](https://docs.alterauth.com/reference/oauth-providers/linkedin).
 
@@ -148,6 +150,10 @@ To approve held requests from Slack instead of the Wallet, add [`slack-approvals
 **Formatting.** Text is posted as written. LinkedIn's post format treats some characters specially, so the server escapes them; hashtags appear as plain text.
 
 **Links.** LinkedIn does not turn a URL in the text of an API post into a preview card. Pass `link` to attach the article as a card with its title and description. The card has no image, because adding one needs an image upload.
+
+## Enterprise / Company IdP
+
+This server works with any OIDC IdP (Okta, Microsoft Entra ID, Auth0, WorkOS, Clerk). For company-wide policy, audit to SIEM, and on-prem vault → [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers). Want help connecting your company IdP? [Book a 20-minute architecture review](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) or email [founders@alterauth.com](mailto:founders@alterauth.com).
 
 ## License
 

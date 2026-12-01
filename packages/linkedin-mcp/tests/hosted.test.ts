@@ -347,6 +347,37 @@ test("tools run through the connection pinned to the token; a token without one 
   assert.deepEqual(options.resourceMetadata, { resource: `${ORIGIN}/mcp`, authorization_servers: [ORIGIN] });
 });
 
+test("two users on the same hosted server stay isolated to their own grants", async () => {
+  const options = providerOptions(ORIGIN, {
+    ...UI,
+    provider: "google",
+    makeServer: (_env, grantId) => {
+      const made = new McpServer({ name: "test", version: "0.0.0" });
+      made.registerTool("whoami", { description: "Returns the pinned grant id" }, async () => ({
+        content: [{ type: "text", text: `grant:${grantId}` }],
+      }));
+      return { server: made };
+    },
+  }) as unknown as {
+    apiHandler: { fetch(request: Request, env: unknown, ctx: unknown): Promise<Response> | Response };
+  };
+  const callTool = () =>
+    rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "whoami", arguments: {} } });
+
+  const [aliceRes, bobRes] = await Promise.all([
+    options.apiHandler.fetch(callTool(), {}, { props: { userId: "alice", email: "alice@example.com", grantId: "grant_alice" } }),
+    options.apiHandler.fetch(callTool(), {}, { props: { userId: "bob", email: "bob@example.com", grantId: "grant_bob" } }),
+  ]);
+  assert.equal(aliceRes.status, 200);
+  assert.equal(bobRes.status, 200);
+  const aliceText = await aliceRes.text();
+  const bobText = await bobRes.text();
+  assert.match(aliceText, /grant:grant_alice/);
+  assert.doesNotMatch(aliceText, /grant:grant_bob/);
+  assert.match(bobText, /grant:grant_bob/);
+  assert.doesNotMatch(bobText, /grant:grant_alice/);
+});
+
 test("the provider is built once per origin the Worker is reached at", async () => {
   const built: string[] = [];
   const worker = hostedWorker(

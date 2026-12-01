@@ -1,8 +1,10 @@
 # Approve agent requests from Slack (`slack-approvals`)
 
-A Cloudflare Worker that puts [Alter](https://alterauth.com)'s held requests in a Slack channel. When a policy holds an agent's request for approval (an email send, a LinkedIn post, any provider call), the Worker posts a message showing exactly what Alter will send, with **Approve** and **Deny** buttons. A click decides the request as the person who clicked.
+[![Built with Alter](https://img.shields.io/badge/Built_with-Alter-111111?style=flat)](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)
 
-It works with any agent on the Alter app, including the [Gmail](../gmail-mcp) and [LinkedIn](../linkedin-mcp) MCP servers in this repository.
+A Cloudflare Worker that puts [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers)'s held requests in a Slack channel. When a policy holds an agent's request for approval (an email send, a LinkedIn post, any provider call), the Worker posts a message showing exactly what Alter will send, with **Approve** and **Deny** buttons. A click decides the request as the person who clicked.
+
+It works with any agent on the Alter app, including the [Gmail](../gmail-mcp), [LinkedIn](../linkedin-mcp), [X](../x-mcp), and [Notion](../notion-mcp) MCP servers in this repository.
 
 ## What the approver sees
 
@@ -115,6 +117,10 @@ A request decided somewhere else (the Wallet, another approver) keeps its button
 | `SLACK_BOT_TOKEN` | The Slack app's bot token (`xoxb-…`) |
 | `SLACK_SIGNING_SECRET` | The Slack app's signing secret |
 | `SLACK_CHANNEL_ID` | The channel held requests are posted to |
+
+## Enterprise / Company IdP
+
+Works with any Alter app and OIDC IdP. For company-wide policy, audit to SIEM, and on-prem vault → [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers). Want help connecting your company IdP? [Book a 20-minute architecture review](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) or email [founders@alterauth.com](mailto:founders@alterauth.com).
 
 ## License
 

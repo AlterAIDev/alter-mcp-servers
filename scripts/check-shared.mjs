@@ -3,8 +3,9 @@
 // - src/alter.ts: the Alter client, approval handling and error messages
 // - src/hosted.ts: remote hosting on Cloudflare, signing people in through Alter
 // - src/media.ts: reading images, video and files to attach (only the servers that attach media)
+// - tests/hosted.test.ts: remote hosting, sign-in and two-user isolation tests
 // - tests/tool-rules.test.ts: the rules every server's tools follow (names,
-//   titles, descriptions, the four hints, check_approval, package.json, the README)
+//   titles, descriptions, the four hints, check_approval, package.json, server.json, the README)
 // Servers are found by folder name (packages/*-mcp), so a new server is checked
 // from its first run. This check keeps the copies from drifting or going missing.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -16,6 +17,7 @@ const SHARED = {
   "src/alter.ts": servers,
   "src/hosted.ts": servers,
   "src/media.ts": ["gmail-mcp", "linkedin-mcp", "x-mcp"],
+  "tests/hosted.test.ts": servers,
   "tests/tool-rules.test.ts": servers,
 };
 
