@@ -43,6 +43,7 @@ Alter stores each person's provider credential, injects it per request after ver
 | [X (Twitter)](packages/x-mcp) | `@alter-ai/x-mcp` | `get_profile`, `search_posts`, `get_mentions`, `create_post`, `like_post`, `repost`, `check_approval` | Posts, likes and reposts |
 | [Notion](packages/notion-mcp) | `@alter-ai/notion-mcp` | `search`, `read_page`, `query_database`, `create_page`, `append_to_page`, `update_page`, `edit_page`, `create_database`, `add_database_columns`, `move_page`, `trash_page`, `restore_page`, `add_comment`, `check_approval` | Deletes and moves; optional: new pages and comments |
 | [Slack](packages/slack-mcp) | `@alter-ai/slack-mcp` | `list_channels`, `read_channel`, `read_thread`, `list_users`, `get_user`, `post_message`, `send_dm`, `update_message`, `add_reaction`, `check_approval` | Channel posts, DMs and edits |
+| [Google Calendar](packages/google-calendar-mcp) | `@alter-ai/google-calendar-mcp` | `list_calendars`, `list_events`, `get_event`, `check_free_busy`, `create_event`, `update_event`, `respond_to_event`, `check_approval` | Event creates, updates and RSVPs |
 
 **Which MCP server do you want next?** Coming next on the roadmap: **Slack**, **Google Calendar**, **Google Drive**, and **GitHub**. [Request a server](https://github.com/AlterAIDev/multi-user-mcp-servers/issues/new?template=request-mcp-server.yml) or vote in [Discussions](https://github.com/AlterAIDev/multi-user-mcp-servers/discussions).
 
@@ -88,6 +89,7 @@ claude mcp add --transport http alter-onboarding https://mcp.alterauth.com/mcp
 | [X](packages/x-mcp#set-up) | `twitter` | `tweet.read`, `tweet.write`, `users.read`, `like.write`, `media.write`, `offline.access` |
 | [Notion](packages/notion-mcp#set-up) | `notion` | None; the agent's entry is the placeholder `notion` |
 | [Slack](packages/slack-mcp#set-up) | `slack` | `channels:read`, `groups:read`, `im:read`, `mpim:read`, `channels:history`, `groups:history`, `im:history`, `mpim:history`, `users:read`, `chat:write`, `im:write`, `reactions:write` |
+| [Google Calendar](packages/google-calendar-mcp#set-up) | `google` | `https://www.googleapis.com/auth/calendar.readonly`, `https://www.googleapis.com/auth/calendar.events` |
 
 **Run locally** (until the first npm release lands, build from source; after `0.1.0` publishes to npm, `npx -y @alter-ai/gmail-mcp` works directly):
 
