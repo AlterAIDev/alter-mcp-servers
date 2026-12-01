@@ -45,6 +45,9 @@ const TOOL_TITLES: Record<string, string> = {
   "slack.send_dm": "Send a Slack direct message",
   "slack.update_message": "Update a Slack message",
   "slack.add_reaction": "Add a Slack reaction",
+  "google_calendar.create_event": "Create a calendar event",
+  "google_calendar.update_event": "Update a calendar event",
+  "google_calendar.respond_to_event": "Respond to a calendar invitation",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -152,6 +155,22 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
     const thread = str(body.thread_ts);
     const label = thread ? `Slack message to ${channel} (thread ${thread})` : `Slack message to ${channel}`;
     return [{ label, text: postText }];
+  }
+  if (str(summary.provider_id) === "google" && (str(body.summary) || record(body.start) || Array.isArray(body.attendees))) {
+    const start = str(record(body.start)?.dateTime) ?? str(record(body.start)?.date);
+    const end = str(record(body.end)?.dateTime) ?? str(record(body.end)?.date);
+    const attendees = Array.isArray(body.attendees)
+      ? body.attendees.map(record).map((a) => str(a?.email)).filter((e): e is string => Boolean(e))
+      : [];
+    const lines = [
+      str(body.summary) ? `Title: ${str(body.summary)}` : undefined,
+      start ? `When: ${start}${end ? ` → ${end}` : ""}` : undefined,
+      str(body.location) ? `Location: ${str(body.location)}` : undefined,
+      attendees.length ? `Attendees: ${attendees.join(", ")}` : undefined,
+    ].filter(Boolean);
+    const sections = [{ label: "Calendar event", text: lines.join("\n") || "(event update)" }];
+    if (str(body.description)) sections.push({ label: "Description", text: str(body.description)! });
+    return sections;
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];

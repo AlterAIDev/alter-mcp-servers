@@ -77,6 +77,21 @@ test("a held Slack message shows the channel, thread and text", () => {
   assert.deepEqual(sections, [{ label: "Slack message to C0123456789 (thread 1732100000.000100)", text: "Deploy ready" }]);
 });
 
+test("a held Google Calendar event shows title, time and attendees", () => {
+  const sections = contentSections({
+    provider_id: "google",
+    body_as_sent: {
+      summary: "Design Review",
+      start: { dateTime: "2026-12-02T15:00:00Z" },
+      end: { dateTime: "2026-12-02T15:30:00Z" },
+      attendees: [{ email: "cto@customer.com" }],
+    },
+  });
+  assert.equal(sections[0]?.label, "Calendar event");
+  assert.match(sections[0]?.text ?? "", /Title: Design Review/);
+  assert.match(sections[0]?.text ?? "", /Attendees: cto@customer\.com/);
+});
+
 test("a request with no content in the summary says to review it in the Wallet", () => {
   assert.match(contentSections({ method: "POST" })[0]?.text ?? "", /Alter Wallet/);
   assert.equal(contentSections({ body_as_sent: { foo: 1 } })[0]?.label, "Request body");
