@@ -120,6 +120,14 @@ test("a held Linear mutation shows operation, target and content", () => {
   assert.deepEqual(sections, [{ label: "CreateComment", text: "Issue: ENG-42\nComment: Approved for production" }]);
 });
 
+test("a held Jira issue create shows project, type and summary", () => {
+  const sections = contentSections({
+    provider_id: "atlassian",
+    body_as_sent: { fields: { project: { key: "SEC" }, issuetype: { name: "Bug" }, summary: "Tighten webhook timeout" } },
+  });
+  assert.deepEqual(sections, [{ label: "Jira issue", text: "Project: SEC\nType: Bug\nSummary: Tighten webhook timeout" }]);
+});
+
 test("a request with no content in the summary says to review it in the Wallet", () => {
   assert.match(contentSections({ method: "POST" })[0]?.text ?? "", /Alter Wallet/);
   assert.equal(contentSections({ body_as_sent: { foo: 1 } })[0]?.label, "Request body");
