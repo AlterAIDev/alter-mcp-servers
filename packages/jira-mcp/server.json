@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AlterAIDev/jira-mcp",
+  "title": "Alter Jira MCP Server",
+  "description": "Multi-user Jira Cloud MCP server with zero tokens on server, issue approvals, and audit.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/AlterAIDev/multi-user-mcp-servers",
+    "source": "github",
+    "subfolder": "packages/jira-mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@alter-ai/jira-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ALTER_AGENT_API_KEY",
+          "description": "Alter agent API key (the only secret the server holds; never an Atlassian token).",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "ALTER_ACCOUNT",
+          "description": "Optional Atlassian account to use when more than one is delegated to the agent.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

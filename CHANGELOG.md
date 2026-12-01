@@ -4,11 +4,18 @@ All notable changes to the Alter multi-user MCP servers are documented here.
 
 ## Unreleased
 
+### Security
+- Bumped transitive `cross-spawn` from `7.0.6` to `7.1.2` via `pnpm.overrides` (`^7.1.0`) to resolve `GHSA-ghv9-86vm-4v8m` / `CVE-2026-137199` while keeping Node 20 compatibility.
+
 ### New Servers
 - `@alter-ai/slack-mcp`: `list_channels`, `read_channel`, `read_thread`, `list_users`, `get_user`, `post_message`, `send_dm`, `update_message`, `add_reaction`, and `check_approval` (posts, DMs, and edits held for approval under the recommended policy). `slack-approvals` renders held Slack messages with destination channel, thread, and message text.
 - `@alter-ai/google-calendar-mcp`: `list_calendars`, `list_events`, `get_event`, `check_free_busy`, `create_event`, `update_event`, `respond_to_event`, and `check_approval` (event creates, updates, and RSVPs held for approval under the recommended policy). `slack-approvals` renders held calendar events with title, time window, and attendees.
 - `@alter-ai/google-drive-mcp`: `search_files`, `get_file`, `read_file`, `list_permissions`, `create_file`, `share_file`, and `check_approval` (sharing/permission grants held for approval under the recommended policy). `slack-approvals` renders held Google Drive sharing requests with grantee, role, and target file.
 - `@alter-ai/github-mcp`: `list_repos`, `search_issues`, `get_issue`, `list_pull_requests`, `get_pull_request`, `get_file_contents`, `create_issue`, `comment_on_issue`, `create_pull_request`, `merge_pull_request`, and `check_approval` (comments, PR opens, and merges held for approval under the recommended policy). `slack-approvals` renders held GitHub comments, PRs, and merges cleanly.
+- `@alter-ai/linear-mcp`: `get_viewer`, `list_teams`, `search_issues`, `get_issue`, `create_issue`, `update_issue`, `add_comment`, and `check_approval` on Linear's GraphQL API (issue creates, updates, and comments held for approval under Alter's root-level GraphQL policy). `slack-approvals` renders held Linear mutations cleanly.
+- `@alter-ai/jira-mcp`: `list_sites`, `list_projects`, `search_issues`, `get_issue`, `list_transitions`, `create_issue`, `update_issue`, `add_comment`, `transition_issue`, and `check_approval` on Jira Cloud REST API v3 via Alter's `atlassian` OAuth provider (issue creates, updates, comments, and transitions held for approval). `slack-approvals` renders held Jira writes cleanly.
+- `@alter-ai/hubspot-mcp`: `search_records`, `list_records`, `get_record`, `create_contact`, `update_contact`, `create_deal`, `update_deal`, `create_ticket`, `update_ticket`, and `check_approval` (CRM writes held for approval under the recommended policy). `slack-approvals` renders held HubSpot CRM property changes cleanly.
+- `@alter-ai/stripe-mcp`: `get_balance`, `search_customers`, `get_customer`, `list_invoices`, `list_subscriptions`, `list_payment_intents`, `create_customer`, `create_invoice`, `send_invoice`, `create_refund`, and `check_approval` (all payment actions held for human approval and deletes/voids blocked under the recommended policy). `slack-approvals` renders held Stripe payment requests cleanly.
 
 ### Distribution, Docs & Testing
 - Rewrote root [README.md](README.md) around the multi-user isolation thesis, "what the server holds vs. never holds" comparison, recommended starting policy, and Enterprise / Company IdP path.

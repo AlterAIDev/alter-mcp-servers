@@ -14,7 +14,7 @@ body:
     attributes:
       label: Provider / SaaS tool
       description: Which service should this MCP server wrap?
-      placeholder: "e.g., Slack, Google Calendar, Google Drive, GitHub, Linear, Jira, Microsoft Teams, HubSpot"
+      placeholder: "e.g., Salesforce, Microsoft Teams, Microsoft Outlook, Zendesk, Confluence, Intercom, Figma"
     validations:
       required: true
 
@@ -23,7 +23,7 @@ body:
     attributes:
       label: Multi-user use case
       description: What are your users or agents trying to do, and why is a shared service account not an option?
-      placeholder: "e.g., Internal Slack bot that searches channels and posts updates as each employee rather than a shared bot token."
+      placeholder: "e.g., Internal Salesforce or Teams assistant that searches and updates records as each employee rather than a shared service account."
     validations:
       required: true
 

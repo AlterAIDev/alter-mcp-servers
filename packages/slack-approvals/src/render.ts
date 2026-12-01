@@ -54,6 +54,23 @@ const TOOL_TITLES: Record<string, string> = {
   "github.create_pull_request": "Create a GitHub pull request",
   "github.merge_pull_request": "Merge a GitHub pull request",
   "github.create_issue": "Create a GitHub issue",
+  "linear.create_issue": "Create a Linear issue",
+  "linear.update_issue": "Update a Linear issue",
+  "linear.add_comment": "Comment on a Linear issue",
+  "jira.create_issue": "Create a Jira issue",
+  "jira.update_issue": "Update a Jira issue",
+  "jira.add_comment": "Comment on a Jira issue",
+  "jira.transition_issue": "Transition a Jira issue",
+  "hubspot.create_contact": "Create a HubSpot contact",
+  "hubspot.update_contact": "Update a HubSpot contact",
+  "hubspot.create_deal": "Create a HubSpot deal",
+  "hubspot.update_deal": "Update a HubSpot deal",
+  "hubspot.create_ticket": "Create a HubSpot ticket",
+  "hubspot.update_ticket": "Update a HubSpot ticket",
+  "stripe.create_refund": "Issue a Stripe refund",
+  "stripe.send_invoice": "Send a Stripe invoice",
+  "stripe.create_invoice": "Create a Stripe invoice",
+  "stripe.create_customer": "Create a Stripe customer",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -198,6 +215,47 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
       return sections;
     }
     if (md) return [{ label: `GitHub comment (${str(summary.path_summary) ?? "issue"})`, text: md }];
+  }
+  if (str(summary.provider_id) === "linear" && record(body.variables)) {
+    const vars = record(body.variables)!;
+    const input = record(vars.input);
+    const op = str(body.operationName) ?? "Linear mutation";
+    if (input) {
+      const lines = [
+        str(vars.id) ? `Issue: ${str(vars.id)}` : undefined,
+        str(input.issueId) ? `Issue: ${str(input.issueId)}` : undefined,
+        str(input.teamId) ? `Team: ${str(input.teamId)}` : undefined,
+        str(input.title) ? `Title: ${str(input.title)}` : undefined,
+        str(input.description) ? `Description: ${str(input.description)}` : undefined,
+        str(input.body) ? `Comment: ${str(input.body)}` : undefined,
+      ].filter(Boolean);
+      if (lines.length) return [{ label: op, text: lines.join("\n") }];
+    }
+  }
+  if (str(summary.provider_id) === "atlassian") {
+    const fields = record(body.fields);
+    if (fields) {
+      const lines = [
+        str(record(fields.project)?.key) ? `Project: ${str(record(fields.project)?.key)}` : undefined,
+        str(record(fields.issuetype)?.name) ? `Type: ${str(record(fields.issuetype)?.name)}` : undefined,
+        str(fields.summary) ? `Summary: ${str(fields.summary)}` : undefined,
+      ].filter(Boolean);
+      if (lines.length) return [{ label: "Jira issue", text: lines.join("\n") }];
+    }
+    const transitionId = str(record(body.transition)?.id);
+    if (transitionId) return [{ label: "Jira transition", text: `Transition id: ${transitionId}` }];
+  }
+  if (str(summary.provider_id) === "hubspot" && record(body.properties)) {
+    const lines = Object.entries(record(body.properties)!)
+      .filter(([, value]) => value !== null && value !== undefined && String(value).length > 0)
+      .map(([key, value]) => `${key}: ${String(value)}`);
+    if (lines.length) return [{ label: `HubSpot CRM (${str(summary.path_summary) ?? "record"})`, text: lines.join("\n") }];
+  }
+  if (str(summary.provider_id) === "stripe") {
+    const entries = Object.entries(body)
+      .filter(([, value]) => value !== null && value !== undefined && String(value).length > 0)
+      .map(([key, value]) => `${key}: ${String(value)}`);
+    if (entries.length) return [{ label: `Stripe (${str(summary.path_summary) ?? "payment"})`, text: entries.join("\n") }];
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];

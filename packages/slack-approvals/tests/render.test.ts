@@ -109,6 +109,43 @@ test("a held GitHub merge or PR shows method, branches and body", () => {
   assert.deepEqual(merge, [{ label: "Merge PR (/repos/acme/app/pulls/12/merge)", text: "Method: squash\nShip fix (#12)" }]);
 });
 
+test("a held Linear mutation shows operation, target and content", () => {
+  const sections = contentSections({
+    provider_id: "linear",
+    body_as_sent: {
+      operationName: "CreateComment",
+      variables: { input: { issueId: "ENG-42", body: "Approved for production" } },
+    },
+  });
+  assert.deepEqual(sections, [{ label: "CreateComment", text: "Issue: ENG-42\nComment: Approved for production" }]);
+});
+
+test("a held Jira issue create shows project, type and summary", () => {
+  const sections = contentSections({
+    provider_id: "atlassian",
+    body_as_sent: { fields: { project: { key: "SEC" }, issuetype: { name: "Bug" }, summary: "Tighten webhook timeout" } },
+  });
+  assert.deepEqual(sections, [{ label: "Jira issue", text: "Project: SEC\nType: Bug\nSummary: Tighten webhook timeout" }]);
+});
+
+test("a held HubSpot CRM write lists its properties", () => {
+  const sections = contentSections({
+    provider_id: "hubspot",
+    path_summary: "/crm/v3/objects/deals/101",
+    body_as_sent: { properties: { dealstage: "closedwon", amount: "75000" } },
+  });
+  assert.deepEqual(sections, [{ label: "HubSpot CRM (/crm/v3/objects/deals/101)", text: "dealstage: closedwon\namount: 75000" }]);
+});
+
+test("a held Stripe refund lists its payment intent, amount and reason", () => {
+  const sections = contentSections({
+    provider_id: "stripe",
+    path_summary: "/v1/refunds",
+    body_as_sent: { payment_intent: "pi_3ABC", amount: "2500", reason: "requested_by_customer" },
+  });
+  assert.deepEqual(sections, [{ label: "Stripe (/v1/refunds)", text: "payment_intent: pi_3ABC\namount: 2500\nreason: requested_by_customer" }]);
+});
+
 test("a request with no content in the summary says to review it in the Wallet", () => {
   assert.match(contentSections({ method: "POST" })[0]?.text ?? "", /Alter Wallet/);
   assert.equal(contentSections({ body_as_sent: { foo: 1 } })[0]?.label, "Request body");
