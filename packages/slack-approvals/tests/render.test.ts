@@ -100,6 +100,15 @@ test("a held Google Drive share shows role and grantee", () => {
   assert.deepEqual(sections, [{ label: "Google Drive share", text: "Grant reader to user: partner@external.com" }]);
 });
 
+test("a held GitHub merge or PR shows method, branches and body", () => {
+  const merge = contentSections({
+    provider_id: "github",
+    path_summary: "/repos/acme/app/pulls/12/merge",
+    body_as_sent: { merge_method: "squash", commit_title: "Ship fix (#12)" },
+  });
+  assert.deepEqual(merge, [{ label: "Merge PR (/repos/acme/app/pulls/12/merge)", text: "Method: squash\nShip fix (#12)" }]);
+});
+
 test("a request with no content in the summary says to review it in the Wallet", () => {
   assert.match(contentSections({ method: "POST" })[0]?.text ?? "", /Alter Wallet/);
   assert.equal(contentSections({ body_as_sent: { foo: 1 } })[0]?.label, "Request body");
