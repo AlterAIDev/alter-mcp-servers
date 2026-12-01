@@ -48,6 +48,8 @@ const TOOL_TITLES: Record<string, string> = {
   "google_calendar.create_event": "Create a calendar event",
   "google_calendar.update_event": "Update a calendar event",
   "google_calendar.respond_to_event": "Respond to a calendar invitation",
+  "google_drive.share_file": "Share a Google Drive file",
+  "google_drive.create_file": "Create a Google Drive file",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -171,6 +173,10 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
     const sections = [{ label: "Calendar event", text: lines.join("\n") || "(event update)" }];
     if (str(body.description)) sections.push({ label: "Description", text: str(body.description)! });
     return sections;
+  }
+  if (str(summary.provider_id) === "google" && str(body.role) && str(body.type)) {
+    const target = str(body.emailAddress) ?? str(body.domain) ?? str(body.type);
+    return [{ label: "Google Drive share", text: `Grant ${str(body.role)} to ${str(body.type)}: ${target}` }];
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];

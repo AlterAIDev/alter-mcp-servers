@@ -92,6 +92,14 @@ test("a held Google Calendar event shows title, time and attendees", () => {
   assert.match(sections[0]?.text ?? "", /Attendees: cto@customer\.com/);
 });
 
+test("a held Google Drive share shows role and grantee", () => {
+  const sections = contentSections({
+    provider_id: "google",
+    body_as_sent: { type: "user", role: "reader", emailAddress: "partner@external.com" },
+  });
+  assert.deepEqual(sections, [{ label: "Google Drive share", text: "Grant reader to user: partner@external.com" }]);
+});
+
 test("a request with no content in the summary says to review it in the Wallet", () => {
   assert.match(contentSections({ method: "POST" })[0]?.text ?? "", /Alter Wallet/);
   assert.equal(contentSections({ body_as_sent: { foo: 1 } })[0]?.label, "Request body");
