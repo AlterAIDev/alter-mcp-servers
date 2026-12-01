@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "description": "Multi-user Google Drive MCP server where the server never holds a Google token: search files, read Docs/Sheets/text, inspect sharing permissions, create files, and share files with sharing held for human approval and every call audited, backed by Alter.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Alter AI <oss@alterauth.com>",
   "repository": {
     "type": "git",

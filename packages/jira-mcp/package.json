@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "description": "Multi-user Jira Cloud MCP server where the server never holds an Atlassian token: list sites and projects, search JQL, read issues, create/update/transition issues and comment, with writes held for human approval and every call audited, backed by Alter.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Alter AI <oss@alterauth.com>",
   "repository": {
     "type": "git",

@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "description": "Multi-user Slack MCP server where the server never holds a Slack token: read channels and threads, list users, post messages, send DMs, and react, with sends held for human approval and every call audited, backed by Alter.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Alter AI <oss@alterauth.com>",
   "repository": {
     "type": "git",

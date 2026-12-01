@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "description": "Multi-user GitHub MCP server where the server never holds a GitHub token: search issues, read repos, PRs and files, open issues/PRs, comment and merge, with PRs, comments and merges held for human approval and every call audited, backed by Alter.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Alter AI <oss@alterauth.com>",
   "repository": {
     "type": "git",

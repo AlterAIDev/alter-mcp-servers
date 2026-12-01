@@ -25,6 +25,7 @@ type PackageJson = {
   version?: string;
   description?: string;
   license?: string;
+  publishConfig?: { access?: string };
   repository?: { url?: string };
   bin?: Record<string, string>;
 };
@@ -114,6 +115,7 @@ test("package.json names, describes, licenses and sets mcpName on the package", 
   assert.equal(serverModule.SERVER_NAME, pkg.name, "SERVER_NAME in src/server.ts");
   assert.ok(pkg.description?.trim(), "description");
   assert.equal(pkg.license, "MIT", "license");
+  assert.equal(pkg.publishConfig?.access, "public", "publishConfig.access");
   assert.ok(pkg.repository?.url?.includes(REPOSITORY), "repository.url");
   assert.ok(Object.keys(pkg.bin ?? {}).length > 0, "bin");
 });

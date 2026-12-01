@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "description": "Multi-user Stripe MCP server where the server never holds a Stripe key: inspect balances, customers, invoices, subscriptions and payment intents, and issue refunds or invoices with every payment action held for human approval and audited, backed by Alter.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Alter AI <oss@alterauth.com>",
   "repository": {
     "type": "git",
