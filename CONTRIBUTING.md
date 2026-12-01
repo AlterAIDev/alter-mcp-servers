@@ -19,13 +19,14 @@ These servers are a pattern, not a fixed set: an MCP server that holds only an A
 
 ### In this repository
 
-Copy the server closest to what you need, then:
+Copy the server closest to what you need (`packages/github-mcp` for REST APIs, `packages/linear-mcp` for GraphQL), then:
 
-1. Rename the folder (`packages/<name>-mcp`), the package (`@alter-ai/<name>-mcp`), `mcpName` in `package.json`, `server.json`, and `SERVER_NAME` in `src/server.ts`.
-2. Keep `src/alter.ts`, `src/hosted.ts`, `src/media.ts` (for servers that attach media), `tests/hosted.test.ts`, and `tests/tool-rules.test.ts` identical to the other servers. Every server carries an identical copy so each publishes independently; `pnpm test` (`scripts/check-shared.mjs`) fails if any copy drifts or is missing.
-3. Write the tools in `src/server.ts`. Each calls the provider's official API through `caller.proxy` — never with a provider token of its own — and keeps tool descriptions honest about what is held for approval and what the tool cannot do.
-4. Add unit tests for every tool change against a fake Alter client, plus a renderer case in `packages/slack-approvals` if held writes should show formatted previews in Slack.
-5. Add the server and its tools to the Servers catalog in [README.md](README.md#servers).
+1. Rename the folder (`packages/<name>-mcp`), update `package.json` (`name`, `mcpName`, `publishConfig.access: "public"`, `bin`, `description`), `server.json`, `wrangler.jsonc`, and `SERVER_NAME` in `src/server.ts`.
+2. Point `src/index.ts` and `src/worker.ts` at the provider ID in [Alter's 130+ integrations](https://alterauth.com/integrations/) (`createAlterCaller(..., "<provider>", SERVER_NAME)` and `provider: "<provider>"`).
+3. Keep `src/alter.ts`, `src/hosted.ts`, `src/media.ts` (for servers that attach media), `tests/hosted.test.ts`, and `tests/tool-rules.test.ts` identical to the other servers. Every server carries an identical copy so each publishes independently; `pnpm test` (`scripts/check-shared.mjs`) fails if any copy drifts or is missing.
+4. Write the tools in `src/server.ts`. Each calls the provider's official API through `caller.proxy` — never with a provider token of its own — handles `outcome.kind === "pending"` with `describePending(...)`, and keeps tool descriptions honest about what is held for approval and what the tool cannot do.
+5. Add unit tests (`tests/server.test.ts`) for every tool against a fake Alter client, plus a renderer case in `packages/slack-approvals/src/render.ts` if held writes should show formatted previews in Slack.
+6. Add the server and its tools to the Servers catalog in [README.md](README.md#servers) and run `pnpm install && pnpm typecheck && pnpm test && pnpm build`.
 
 `pnpm test` holds every server to the same rules MCP directories and trust indexes check:
 
