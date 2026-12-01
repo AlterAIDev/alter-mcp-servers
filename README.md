@@ -4,13 +4,22 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/alteraidev-alter-mcp-servers-vx7xd3?v=335b03864009feac496fd76712331866)](https://m8ven.ai/mcp/alteraidev-alter-mcp-servers-vx7xd3?s=readme)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Shared service accounts are why multi-user agents fail security review.** These MCP servers **never hold the provider token**. One server serves Alice and Bob with full user isolation, server-side **policies and human approvals** the AI client cannot skip, and **per-person audit logs**.
+**Shared service accounts are why multi-user agents fail security review.** These MCP servers **never hold the provider token**. One server serves Alice and Bob with full isolation, server-side policy, human approvals the client cannot skip, and per-person audit logs.
 
-12 open-source, secure MCP servers built on [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) — run locally or host on Cloudflare Workers with OAuth 2.1 sign-in. Official APIs only. The same pattern works for any of the [130+ providers Alter supports](https://alterauth.com/integrations/).
+Unlike a gateway that still uses a shared upstream credential, each server makes the actual API call as the signed-in user. **12 open-source, secure servers** built on [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) (local or Cloudflare Workers with OAuth 2.1, official APIs only — same pattern works for [130+ providers](https://alterauth.com/integrations/)). See the [75-second Alice-vs-Bob walkthrough](docs/demo-script.md).
 
 ## Two users, one server, full isolation
 
 <!-- Drop the 60-90s GitHub-hosted MP4/GIF demo right here after recording with docs/demo-script.md -->
+
+```mermaid
+flowchart LR
+  A["Alice (OIDC)"] -->|MCP| S["One MCP Server (zero tokens)"]
+  B["Bob (OIDC)"] -->|MCP| S
+  S -->|"agent key"| AL["Alter (policy · approvals · audit)"]
+  AL -->|"Alice's token"| APIA["Official API (Alice's account)"]
+  AL -->|"Bob's token"| APIB["Official API (Bob's account)"]
+```
 
 ```text
 Same hosted MCP server:  https://alter-gmail-mcp.<your-org>.workers.dev/mcp
@@ -18,11 +27,9 @@ Secrets on the server:   ALTER_AGENT_API_KEY + ALTER_SIGNIN_KEY (zero provider t
 
 1. Alice signs in via your OIDC IdP  ──▶  "Search Q4 budget emails"  ──▶  Sees ONLY Alice's inbox
 2. Bob signs in via your OIDC IdP    ──▶  "Search Q4 budget emails"  ──▶  Sees ONLY Bob's inbox
-3. Alice's agent calls send_email    ──▶  Held by Alter policy       ──▶  Alice approves in Wallet / Slack
+3. Alice's agent calls send_email    ──▶  Held by Alter policy       ──▶  Alice approves in Slack / Wallet
 4. Alter executes the exact email    ──▶  Audit log records          ──▶  user: alice@acme.com · tool: send_email · approved
 ```
-
-> Run or record this 75-second two-user walkthrough yourself → [docs/demo-script.md](docs/demo-script.md).
 
 ## Security, policy, and audit
 
@@ -30,10 +37,6 @@ Secrets on the server:   ALTER_AGENT_API_KEY + ALTER_SIGNIN_KEY (zero provider t
 |---|---|
 | Only an [Alter](https://alterauth.com?utm_source=github&utm_medium=readme&utm_campaign=multi-user-mcp-servers) agent key (`ALTER_AGENT_API_KEY`) | Provider OAuth tokens (Gmail, Slack, GitHub, Jira, HubSpot, Stripe, etc.) |
 | Hosted only: Alter sign-in key + hashed per-user session tokens in KV | User passwords, IdP client secrets, or shared service-account keys |
-
-```text
-AI client ──MCP──▶ MCP server (no token) ──agent key──▶ Alter (policy · approvals · audit) ──user token──▶ Official API
-```
 
 - **Zero token exfiltration:** No provider tokens sit on disk, in env vars, or in KV. A leaked agent key only reaches what policy permits and revokes in one place.
 - **Prompt-injection-proof policy & approvals:** Policies and human approval gates run in Alter, outside the model and MCP client — neither a prompt nor a misbehaving client can bypass them.
@@ -45,7 +48,8 @@ AI client ──MCP──▶ MCP server (no token) ──agent key──▶ Alte
 - **Productivity & Comms:** [Slack](packages/slack-mcp) · [Gmail](packages/gmail-mcp) · [Google Calendar](packages/google-calendar-mcp) · [Google Drive](packages/google-drive-mcp) · [Notion](packages/notion-mcp)
 - **Engineering:** [GitHub](packages/github-mcp) · [Linear](packages/linear-mcp) · [Jira](packages/jira-mcp)
 - **GTM & Finance:** [HubSpot](packages/hubspot-mcp) · [Stripe](packages/stripe-mcp) · [LinkedIn](packages/linkedin-mcp) · [X](packages/x-mcp)
-- **Companion:** [Slack Approvals](packages/slack-approvals) — Approve / Deny buttons in Slack for every held call above.
+
+> **Human approvals right in Slack:** Pair any server above with [`slack-approvals`](packages/slack-approvals) to send held actions (emails, DMs, PR merges, Stripe refunds) straight to Slack with exact payload previews and **Approve / Deny** buttons — human approval where your team already works.
 
 <details>
 <summary>Full tool &amp; default approval catalog (all 12 servers)</summary>
