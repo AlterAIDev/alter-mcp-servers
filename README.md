@@ -49,6 +49,7 @@ Alter stores each person's provider credential, injects it per request after ver
 | [Linear](packages/linear-mcp) | `@alter-ai/linear-mcp` | `get_viewer`, `list_teams`, `search_issues`, `get_issue`, `create_issue`, `update_issue`, `add_comment`, `check_approval` | Issue creates, updates and comments |
 | [Jira](packages/jira-mcp) | `@alter-ai/jira-mcp` | `list_sites`, `list_projects`, `search_issues`, `get_issue`, `list_transitions`, `create_issue`, `update_issue`, `add_comment`, `transition_issue`, `check_approval` | Issue creates, updates, comments and transitions |
 | [HubSpot](packages/hubspot-mcp) | `@alter-ai/hubspot-mcp` | `search_records`, `list_records`, `get_record`, `create_contact`, `update_contact`, `create_deal`, `update_deal`, `create_ticket`, `update_ticket`, `check_approval` | Contact, deal and ticket writes |
+| [Stripe](packages/stripe-mcp) | `@alter-ai/stripe-mcp` | `get_balance`, `search_customers`, `get_customer`, `list_invoices`, `list_subscriptions`, `list_payment_intents`, `create_customer`, `create_invoice`, `send_invoice`, `create_refund`, `check_approval` | Refunds, invoices and customer creates |
 
 **Which MCP server do you want next?** Coming next on the roadmap: **Slack**, **Google Calendar**, **Google Drive**, and **GitHub**. [Request a server](https://github.com/AlterAIDev/multi-user-mcp-servers/issues/new?template=request-mcp-server.yml) or vote in [Discussions](https://github.com/AlterAIDev/multi-user-mcp-servers/discussions).
 
@@ -100,6 +101,7 @@ claude mcp add --transport http alter-onboarding https://mcp.alterauth.com/mcp
 | [Linear](packages/linear-mcp#set-up) | `linear` | `read`, `write`, `issues:create`, `comments:create` |
 | [Jira](packages/jira-mcp#set-up) | `atlassian` | `read:jira-work`, `write:jira-work`, `read:jira-user`, `offline_access` |
 | [HubSpot](packages/hubspot-mcp#set-up) | `hubspot` | `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.companies.read`, `crm.objects.companies.write`, `crm.objects.deals.read`, `crm.objects.deals.write`, `tickets` |
+| [Stripe](packages/stripe-mcp#set-up) | `stripe` | `read_write` |
 
 **Run locally** (until the first npm release lands, build from source; after `0.1.0` publishes to npm, `npx -y @alter-ai/gmail-mcp` works directly):
 
