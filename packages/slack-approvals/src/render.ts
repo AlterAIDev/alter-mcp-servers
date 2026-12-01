@@ -41,6 +41,10 @@ const TOOL_TITLES: Record<string, string> = {
   "linkedin.create_post": "Publish a LinkedIn post",
   "linkedin.comment_on_post": "Comment on a LinkedIn post",
   "linkedin.react_to_post": "React to a LinkedIn post",
+  "slack.post_message": "Post a Slack message",
+  "slack.send_dm": "Send a Slack direct message",
+  "slack.update_message": "Update a Slack message",
+  "slack.add_reaction": "Add a Slack reaction",
 };
 
 const record = (value: unknown): Record<string, unknown> | undefined =>
@@ -142,6 +146,12 @@ export function contentSections(summary: Readonly<Record<string, unknown>>): { l
       sections.push({ label: `Media (${ids.length}): the agent's reason says where each file came from`, text: ids.map((id) => `media ${id}`).join("\n") });
     }
     return sections;
+  }
+  if (postText !== undefined && str(summary.provider_id) === "slack") {
+    const channel = str(body.channel) ?? "unknown channel";
+    const thread = str(body.thread_ts);
+    const label = thread ? `Slack message to ${channel} (thread ${thread})` : `Slack message to ${channel}`;
+    return [{ label, text: postText }];
   }
   const comment = str(record(body.message)?.text);
   if (comment) return [{ label: `Comment on ${str(body.object) ?? "a post"}`, text: comment }];

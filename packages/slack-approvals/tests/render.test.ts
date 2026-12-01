@@ -69,6 +69,14 @@ test("a held LinkedIn post shows the post as readers will see it, with its link 
   assert.equal(unescapeLittleText("a\\_b \\@c"), "a_b @c");
 });
 
+test("a held Slack message shows the channel, thread and text", () => {
+  const sections = contentSections({
+    provider_id: "slack",
+    body_as_sent: { channel: "C0123456789", thread_ts: "1732100000.000100", text: "Deploy ready" },
+  });
+  assert.deepEqual(sections, [{ label: "Slack message to C0123456789 (thread 1732100000.000100)", text: "Deploy ready" }]);
+});
+
 test("a request with no content in the summary says to review it in the Wallet", () => {
   assert.match(contentSections({ method: "POST" })[0]?.text ?? "", /Alter Wallet/);
   assert.equal(contentSections({ body_as_sent: { foo: 1 } })[0]?.label, "Request body");
