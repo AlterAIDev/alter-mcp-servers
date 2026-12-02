@@ -4,6 +4,9 @@ All notable changes to the Alter multi-user MCP servers are documented here.
 
 ## Unreleased
 
+### Added
+- `@alter-ai/apollo-mcp`: `search_people` (0 credits), `search_contacts`, `get_contact`, `search_accounts`, `get_account`, `list_lists`, `list_contact_stages`, `list_custom_fields`, `search_tasks`, `list_deals`, `create_contact`, `update_contact`, `update_contact_stages`, `add_to_list`, `remove_from_list`, `create_account`, `update_account`, `create_task`, `create_deal`, `update_deal`, `enrich_person` (spends Apollo credits; held for approval under the recommended policy), and `check_approval` on Apollo's REST API v1 through Alter's `apollo` OAuth provider, each call in the signed-in person's own Apollo account. `slack-approvals` renders held Apollo requests with the fields Alter will send.
+
 ## 0.1.0 (2026-12-01)
 
 Initial public release — all 12 `@alter-ai/*-mcp@0.1.0` packages published to npm (with Sigstore provenance) and registered in the Official MCP Registry (`io.github.AlterAIDev/*-mcp`).
