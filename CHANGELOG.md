@@ -4,10 +4,18 @@ All notable changes to the Alter multi-user MCP servers are documented here.
 
 ## Unreleased
 
+## 0.1.0 (2026-12-01)
+
+Initial public release — all 12 `@alter-ai/*-mcp@0.1.0` packages published to npm (with Sigstore provenance) and registered in the Official MCP Registry (`io.github.AlterAIDev/*-mcp`).
+
 ### Security
 - Bumped transitive `cross-spawn` from `7.0.6` to `7.1.2` via `pnpm.overrides` (`^7.1.0`) to resolve `GHSA-ghv9-86vm-4v8m` / `CVE-2026-137199` while keeping Node 20 compatibility.
 
-### New Servers
+### Multi-User MCP Servers (12)
+- `@alter-ai/gmail-mcp`: `search_emails`, `read_email`, `create_draft`, `send_email` (held for approval under the recommended policy), and `check_approval`. Supports verified `from` aliases, automatic Gmail signatures (plain text and Arial 14px HTML), and file attachments up to 5 MB total.
+- `@alter-ai/linkedin-mcp`: `get_profile`, `create_post`, `comment_on_post`, `react_to_post` (posts, comments, and reactions held for approval under the recommended policy), and `check_approval` on LinkedIn's official API only. Supports article link cards, 1–20 images with alt text, and MP4 video.
+- `@alter-ai/x-mcp`: `get_profile`, `search_posts`, `get_mentions`, `create_post` (with `reply_to` and up to 4 images, a GIF, or a video via chunked upload), `like_post`, `repost` (posts, likes, and reposts held for approval), and `check_approval` on X's official API only.
+- `@alter-ai/notion-mcp`: `search`, `read_page` (Markdown), `query_database`, `create_page` (with typed database properties), `append_to_page`, `update_page`, `edit_page`, `create_database`, `add_database_columns`, `move_page`, `trash_page`, `restore_page`, `add_comment`, and `check_approval` on Notion API `2026-03-11`; deletes and moves held for approval under the recommended policy.
 - `@alter-ai/slack-mcp`: `list_channels`, `read_channel`, `read_thread`, `list_users`, `get_user`, `post_message`, `send_dm`, `update_message`, `add_reaction`, and `check_approval` (posts, DMs, and edits held for approval under the recommended policy). `slack-approvals` renders held Slack messages with destination channel, thread, and message text.
 - `@alter-ai/google-calendar-mcp`: `list_calendars`, `list_events`, `get_event`, `check_free_busy`, `create_event`, `update_event`, `respond_to_event`, and `check_approval` (event creates, updates, and RSVPs held for approval under the recommended policy). `slack-approvals` renders held calendar events with title, time window, and attendees.
 - `@alter-ai/google-drive-mcp`: `search_files`, `get_file`, `read_file`, `list_permissions`, `create_file`, `share_file`, and `check_approval` (sharing/permission grants held for approval under the recommended policy). `slack-approvals` renders held Google Drive sharing requests with grantee, role, and target file.
@@ -18,20 +26,11 @@ All notable changes to the Alter multi-user MCP servers are documented here.
 - `@alter-ai/stripe-mcp`: `get_balance`, `search_customers`, `get_customer`, `list_invoices`, `list_subscriptions`, `list_payment_intents`, `create_customer`, `create_invoice`, `send_invoice`, `create_refund`, and `check_approval` (all payment actions held for human approval and deletes/voids blocked under the recommended policy). `slack-approvals` renders held Stripe payment requests cleanly.
 
 ### Distribution, Docs & Testing
-- Rewrote root [README.md](README.md) around the multi-user isolation thesis, "what the server holds vs. never holds" comparison, recommended starting policy, and Enterprise / Company IdP path.
-- Added the **Built with Alter** badge and Enterprise / Company IdP pointer to all package READMEs (`gmail-mcp`, `linkedin-mcp`, `x-mcp`, `notion-mcp`, and `slack-approvals`).
-- Added Official MCP Registry manifests (`server.json`), `"mcpName"` package fields, automated registry publishing workflow (`.github/workflows/publish-registry.yml`), and root `glama.json`.
-- Added GitHub Issue Forms (`.github/ISSUE_TEMPLATE/request-mcp-server.yml` and `bug-report.yml`) to collect votes and requests for upcoming multi-user servers.
-- Added [docs/idp-quickstart.md](docs/idp-quickstart.md) (5-minute Auth0 / Okta free-tier OIDC setup) and [docs/demo-script.md](docs/demo-script.md) (75-second Alice-vs-Bob isolation demo script).
-- Extended shared tests (`tests/tool-rules.test.ts` and `tests/hosted.test.ts`, enforced by `scripts/check-shared.mjs`) to verify registry metadata, package README badges, and explicit two-user grant isolation on hosted Workers.
-
-## 0.1.0 (unreleased — initial release baseline)
-
-### Multi-User MCP Servers
-- `@alter-ai/gmail-mcp`: `search_emails`, `read_email`, `create_draft`, `send_email` (held for approval under the recommended policy), and `check_approval`. Supports verified `from` aliases, automatic Gmail signatures (plain text and Arial 14px HTML), and file attachments up to 5 MB total.
-- `@alter-ai/linkedin-mcp`: `get_profile`, `create_post`, `comment_on_post`, `react_to_post` (posts, comments, and reactions held for approval under the recommended policy), and `check_approval` on LinkedIn's official API only. Supports article link cards, 1–20 images with alt text, and MP4 video.
-- `@alter-ai/x-mcp`: `get_profile`, `search_posts`, `get_mentions`, `create_post` (with `reply_to` and up to 4 images, a GIF, or a video via chunked upload), `like_post`, `repost` (posts, likes, and reposts held for approval), and `check_approval` on X's official API only.
-- `@alter-ai/notion-mcp`: `search`, `read_page` (Markdown), `query_database`, `create_page` (with typed database properties), `append_to_page`, `update_page`, `edit_page`, `create_database`, `add_database_columns`, `move_page`, `trash_page`, `restore_page`, `add_comment`, and `check_approval` on Notion API `2026-03-11`; deletes and moves held for approval under the recommended policy.
+- Rewrote root [README.md](README.md) around the zero-token multi-user isolation thesis, Mermaid flow diagram, security/policy/audit guarantees, build-your-own instructions for Alter's 130+ providers, and hosting/Enterprise IdP options.
+- Added the **Built with Alter** badge and Enterprise / Company IdP pointer to all package READMEs.
+- Added Official MCP Registry manifests (`server.json`), `"mcpName"` and public `publishConfig` fields, automated npm + Official MCP Registry release workflow (`.github/workflows/publish-registry.yml`), and root `glama.json`.
+- Added [docs/hosted-sign-in.md](docs/hosted-sign-in.md), [docs/idp-quickstart.md](docs/idp-quickstart.md), and [docs/demo-script.md](docs/demo-script.md).
+- Extended shared tests (`tests/tool-rules.test.ts` and `tests/hosted.test.ts`, enforced by `scripts/check-shared.mjs`) to verify registry metadata, public publish config, package README badges, and explicit two-user grant isolation on hosted Workers.
 
 ### Multi-User Hosting & Shared Architecture
 - Cloudflare Worker remote hosting (`src/worker.ts`, `src/hosted.ts`, `wrangler.jsonc`) on every server: stateless Streamable HTTP behind OAuth 2.1 (`@cloudflare/workers-oauth-provider`). Each person signs in through the Alter app's OIDC identity provider, is checked against `ALLOWED_USERS`, and receives a token pinned strictly to their own delegated connection.
