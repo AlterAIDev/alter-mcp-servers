@@ -97,12 +97,10 @@ Reads run automatically with no prompt fatigue. Approve held actions in the Alte
 claude mcp add --transport http alter-onboarding https://mcp.alterauth.com/mcp
 ```
 
-**Or run manually:** follow **Set up** in any package README to get an `ALTER_AGENT_API_KEY` (need a 5-minute free-tier test IdP? See [docs/idp-quickstart.md](docs/idp-quickstart.md)), then connect locally or deploy to Cloudflare Workers for your whole team:
+**Or run manually:** follow **Set up** in any package README to get an `ALTER_AGENT_API_KEY` (need a 5-minute free-tier test IdP? See [docs/idp-quickstart.md](docs/idp-quickstart.md)), then connect locally with `npx` (works with all 12 `@alter-ai/*-mcp` packages) or deploy to Cloudflare Workers for your whole team:
 
 ```bash
-git clone https://github.com/AlterAIDev/multi-user-mcp-servers && cd multi-user-mcp-servers
-pnpm install && pnpm build
-claude mcp add gmail --env ALTER_AGENT_API_KEY=<agent key> -- node "$PWD/packages/gmail-mcp/dist/index.js"
+claude mcp add gmail --env ALTER_AGENT_API_KEY=<agent key> -- npx -y @alter-ai/gmail-mcp
 ```
 
 ## Build your own MCP server (130+ Alter providers)
