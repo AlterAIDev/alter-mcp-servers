@@ -103,7 +103,7 @@ jobs:
           if [ "${#TO_WAIT[@]}" -gt 0 ]; then
             echo "Waiting for ${#TO_WAIT[@]} package(s) to become available on npm..."
             PENDING=("${TO_WAIT[@]}")
-            for attempt in $(seq 1 40); do
+            for attempt in $(seq 1 60); do
               NEXT=()
               for pkg in "${PENDING[@]}"; do
                 if npm view "$pkg" version >/dev/null 2>&1; then
@@ -115,11 +115,11 @@ jobs:
               if [ "${#NEXT[@]}" -eq 0 ]; then
                 break
               fi
-              if [ "$attempt" -eq 40 ]; then
+              if [ "$attempt" -eq 60 ]; then
                 echo "Timed out waiting for npm availability: ${NEXT[*]}" >&2
                 exit 1
               fi
-              echo "Still processing on npm (${#NEXT[@]} remaining): ${NEXT[*]} — retrying in 15s (attempt $attempt/40)..."
+              echo "Still processing on npm (${#NEXT[@]} remaining): ${NEXT[*]} — retrying in 15s (attempt $attempt/60)..."
               PENDING=("${NEXT[@]}")
               sleep 15
             done
